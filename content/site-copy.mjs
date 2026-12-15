@@ -1,3 +1,5 @@
+import { archive } from "./archive.mjs";
+
 // Two written versions of the same offer, rather than a word-for-word translation.
 const email = (subject) => `mailto:libic.oliver@gmail.com?subject=${encodeURIComponent(subject)}`;
 export const copy = {
@@ -37,8 +39,14 @@ export const copy = {
     "work.webAlt": "BeCool — skutočná podstránka ČSOB Bratislava Marathon",
     "work.shopOpen": "Pozrieť BeCool Shop — otvorí sa v novom okne",
     "work.webOpen": "Pozrieť BeCool — otvorí sa v novom okne",
-    "archive.title": "Ďalšie projekty (7)",
+    "work.sherunsType": "E-shop na mieru",
+    "work.sherunsStory": "Pre SHEruns som vytvoril e‑shop so správou objednávok, platieb a skladu. Bežkyne si oblečenie vyzdvihnú na tréningu vo svojom meste. Darčekové poukážky dostanú e‑mailom.",
+    "work.azbTitle": "AZB · Atletický zväz Bratislavy",
+    "work.azbType": "Web zväzu · Vo vývoji",
+    "work.azbStory": "Pre AZB pripravujem web v slovenčine a angličtine. Atléti v kalendári nájdu termíny pretekov aj výsledky. Tím zväzu môže cez administráciu pridávať novinky, upravovať zoznam klubov a zverejňovať dokumenty.",
+    "archive.title": `Ďalšie projekty (${archive.length})`,
     "archive.external": " (otvorí sa v novom okne)",
+    "archive.saz.type": "Kalendár, výsledky a profily atlétov · Vo vývoji",
     "archive.nedelka.type": "Komunitné podujatia",
     "archive.catering.type": "Catering a firemné akcie",
     "archive.zakopane.type": "Web bežeckého podujatia",
@@ -124,8 +132,14 @@ export const copy = {
     "work.webAlt": "BeCool — the live ČSOB Bratislava Marathon event page",
     "work.shopOpen": "Visit BeCool Shop — opens in a new tab",
     "work.webOpen": "Visit BeCool — opens in a new tab",
-    "archive.title": "More projects (7)",
+    "work.sherunsType": "Custom online shop",
+    "work.sherunsStory": "I built an online shop for SHEruns. Runners can order clothing for collection at training sessions or buy gift vouchers delivered by email. The team can track orders, payments and stock in one place.",
+    "work.azbTitle": "AZB · Athletics Federation of Bratislava",
+    "work.azbType": "Federation website · Work in progress",
+    "work.azbStory": "I’m building a website in Slovak and English for AZB. Athletes can find upcoming competitions and past results in the calendar. The federation can publish news, update the club directory and share documents through the admin panel.",
+    "archive.title": `More projects (${archive.length})`,
     "archive.external": " (opens in a new tab)",
+    "archive.saz.type": "Events, results and athlete profiles · Work in progress",
     "archive.nedelka.type": "Community events",
     "archive.catering.type": "Catering & corporate events",
     "archive.zakopane.type": "Running event website",

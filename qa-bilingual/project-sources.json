@@ -38,6 +38,60 @@
       "bytes": 99350
     },
     {
+      "file": "assets/projects/live/sheruns.webp",
+      "source": "https://shop.sheruns.sk/",
+      "captured": "2026-12-15",
+      "viewport": [
+        1440,
+        900
+      ],
+      "original": [
+        1440,
+        900
+      ],
+      "output": [
+        1280,
+        800
+      ],
+      "bytes": 85052
+    },
+    {
+      "file": "assets/projects/live/azb.webp",
+      "source": "https://azb-web.pages.dev/",
+      "captured": "2026-12-15",
+      "viewport": [
+        1440,
+        900
+      ],
+      "original": [
+        1440,
+        900
+      ],
+      "output": [
+        1280,
+        800
+      ],
+      "bytes": 68566
+    },
+    {
+      "file": "assets/projects/live/saz.webp",
+      "source": "https://saz-web.pages.dev/",
+      "captured": "2026-12-15",
+      "viewport": [
+        1440,
+        900
+      ],
+      "original": [
+        1440,
+        900
+      ],
+      "output": [
+        960,
+        600
+      ],
+      "bytes": 48830
+    },
+    {
       "file": "assets/projects/live/nedelka.webp",
       "source": "https://nedelka.pages.dev/archiv",
       "captured": "2026-10-15",
@@ -112,20 +166,20 @@
     {
       "file": "assets/projects/live/marathon.webp",
       "source": "https://bratislavamarathon.sk/",
-      "captured": "2026-10-15",
+      "captured": "2026-12-15",
       "viewport": [
         1440,
         900
       ],
       "original": [
-        1425,
-        891
+        1440,
+        900
       ],
       "output": [
         960,
         600
       ],
-      "bytes": 87050
+      "bytes": 77332
     },
     {
       "file": "assets/projects/live/horses.webp",

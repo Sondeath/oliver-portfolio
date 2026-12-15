@@ -2,7 +2,7 @@
 
 The current website implements the selected monitor-to-textile concept in the
 approved black/lilac palette. It is a static HTML/CSS/ES module site with native
-scrolling, a layered scroll-driven hero, two featured real projects, an expandable
+scrolling, a layered scroll-driven hero, four featured projects, an expandable
 project archive, a concise service section and email contact.
 
 ## Preview and checks
@@ -76,7 +76,10 @@ used for browser QA. Navigation and project disclosure use native controls.
 
 Monitor and shirt originals, exact prompts and optimized WebP files are in
 assets/hero-purple. These are illustrative product concepts, not completed
-client merchandise. The project previews are actual captured BeCool pages.
+client merchandise. Project previews are browser captures documented in
+`qa-bilingual/project-sources.json`. The two BeCool displays are followed by
+SHEruns Shop and the AZB preview. The archive is rendered at build time from
+`content/archive.mjs` with bilingual labels in `content/site-copy.mjs`.
 
 Inter and Anton are self-hosted Google Fonts under their included SIL OFL
 licenses. Existing licensed Lucide SVG icons are reused. Design exploration,

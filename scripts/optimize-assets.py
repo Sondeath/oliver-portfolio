@@ -25,11 +25,19 @@ for name in ("anton-regular", "inter-regular", "inter-medium"):
     subset.save_font(font, str(destination), options)
     REPORT.append({"file": str(destination.relative_to(ROOT)), "bytes": destination.stat().st_size})
 
+captures = json.loads((ROOT / "qa-bilingual/project-sources.json").read_text())["projects"]
+thumbnails = [
+    (str(Path(item["file"]).relative_to("assets").with_suffix("")), (352,), 84)
+    for item in captures if item["output"] == [960, 600]
+]
 for asset, widths, quality in (
+    *thumbnails,
     ("hero-purple/monitor", (480, 800), 88),
     ("hero-purple/shirt", (480, 800), 88),
     ("projects/live/becool-shop", (480, 800), 88),
     ("projects/live/becool-marathon", (480, 800), 88),
+    ("projects/live/sheruns", (480, 800), 86),
+    ("projects/live/azb", (480, 800), 86),
     ("work-liquid/odtlacok-o", (640, 800, 1254), 82),
     ("work-liquid/liquid-aura", (960,), 82),
 ):

@@ -1,4 +1,5 @@
 import { copy, richCopyKeys } from "../content/site-copy.mjs";
+import { archive } from "../content/archive.mjs";
 import { productionOrigin, structuredData } from "./seo.mjs";
 import { routes } from "../content/routes.mjs";
 
@@ -12,6 +13,18 @@ export function renderPage(template, language, origin, { page = "home", override
     return strings[key];
   };
   let html = template.replace('<html lang="sk">', `<html lang="${language}">`);
+  html = html.replace("<!-- archive rows -->", () => archive.map(({ id, name, url }) =>
+    `<a class="archive-row" href="${escape(url)}" target="_blank" rel="noopener noreferrer">
+              <img class="archive-preview" src="/assets/projects/live/${id}.webp"
+                srcset="/assets/projects/live/${id}-352.webp 352w, /assets/projects/live/${id}.webp 960w"
+                sizes="(max-width: 760px) 84px, (max-width: 1100px) 116px, 144px"
+                alt="" width="960" height="600" loading="lazy" decoding="async" />
+              <span class="archive-name">${escape(name)}</span>
+              <span class="archive-type">${escape(text(`archive.${id}.type`))}</span>
+              <img class="icon" width="24" height="24" src="/assets/icons/arrow-up-right.svg" alt="" />
+              <span class="sr-only">${escape(text("archive.external"))}</span>
+            </a>`
+  ).join("\n            "));
   html = html.replace(/(<([a-z][\w-]*)\b[^>]*\sdata-copy="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2\s*>)/gi, (_, opening, tag, key, previous, closing) =>
     opening.replace(/\sdata-copy="[^"]+"/, "") + (richCopyKeys.has(key) ? text(key) : escape(text(key))) + closing);
   html = html.replace(/<([a-z][\w-]*)\b([^>]*?)\sdata-copy-attr="([^"]+)"([^>]*)>/gi, (_, tag, before, mappings, after) => {

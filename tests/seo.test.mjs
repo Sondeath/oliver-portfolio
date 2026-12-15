@@ -39,7 +39,8 @@ test("every image candidate and font is publishable, while QA/source files stay 
   assert.ok(!publicFiles.has("service-page.js") && !publicFiles.has("service-page.css"));
   for (const name of ["robots.txt", "sitemap.xml", "site.css", "en/index.html"]) assert.ok(publicFiles.has(name));
   assert.ok(files.every(file => !/^(qa-|design-|content\/|tests\/|scripts\/)|\.(ttf|prompt\.txt)$/.test(file)));
-  const imagePaths = [...template.matchAll(/(?:src="|(?:srcset|imagesrcset)="|, )(\/assets\/[^\s",]+)/g)].map(match => match[1].slice(1));
+  const html = renderPage(template, "sk", productionOrigin);
+  const imagePaths = [...html.matchAll(/(?:src="|(?:srcset|imagesrcset)="|, )(\/assets\/[^\s",]+)/g)].map(match => match[1].slice(1));
   const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
   const fontPaths = [...css.matchAll(/url\("(assets\/fonts\/[^\"]+)"\)/g)].map(match => match[1]);
   for (const path of [...imagePaths, ...fontPaths]) {

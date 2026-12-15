@@ -68,6 +68,14 @@ document.querySelectorAll("[data-language]").forEach((link) => {
       if (rect.top <= readingLine && rect.bottom > readingLine)
         destination.hash = section.id === "top" ? "" : section.id;
     }
+    // Both highlights can share a row. Preserve a direct link to either one.
+    for (const project of document.querySelectorAll(".work-highlights > article[id]")) {
+      const rect = project.getBoundingClientRect();
+      if (rect.top <= readingLine && rect.bottom > readingLine) {
+        destination.hash = project.id;
+        if (window.location.hash === "#" + project.id) break;
+      }
+    }
     for (const id of ["archive", "automation"]) {
       const detail = document.getElementById(id);
       const rect = detail.getBoundingClientRect();

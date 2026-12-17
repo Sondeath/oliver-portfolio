@@ -29,6 +29,7 @@ test("the author profile, buying guide and published examples are linked in both
       }
       assert.ok(author.knowsAbout.includes(details.apps[lang].label));
       assert.ok(author.sameAs.includes("https://github.com/Oliso-Eu"));
+      assert.ok(author.sameAs.includes("https://profiles.wordpress.org/oliverlibic/"));
       assert.ok(html.includes('href="' + authorPath + '"'));
       const body = html.split("</head>")[1];
       assert.doesNotMatch(body, /<!-- (?:about|comparison) -->|undefined|NaN/);
@@ -42,6 +43,7 @@ test("the author profile, buying guide and published examples are linked in both
         assert.ok(body.includes(author.description));
         assert.ok(body.includes(author.alternateName));
         for (const url of author.sameAs) assert.ok(body.includes('href="' + url + '"'));
+        assert.ok(crawlerFiles(productionOrigin).llms.includes("](https://profiles.wordpress.org/oliverlibic/)"));
         for (const key of ["marathon", "becool", "sheruns", "apps", "comparison"]) assert.ok(body.includes('href="' + routes[key][lang] + '"'));
       } else if (page !== "home") {
         assert.ok(body.includes('href="' + authorPath + '" rel="author"'));

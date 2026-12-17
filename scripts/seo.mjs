@@ -1,5 +1,5 @@
 import { details, projectPages, services as webServices } from "../content/details.mjs";
-import { alternateName, github, linkedin } from "./details.mjs";
+import { alternateName, github, linkedin, wordpress } from "./details.mjs";
 import { routes } from "../content/routes.mjs";
 import { archive } from "../content/archive.mjs";
 import { copy } from "../content/site-copy.mjs";
@@ -43,6 +43,7 @@ function directory(origin) {
       `- [${text["archive.title"]}](${url}#archive) — ${more.join(", ")}`,
       `- [Oliver Libič · LinkedIn](${linkedin})`,
       `- [Oliver Libič · GitHub](${github})`,
+      `- [Oliver Libič · WordPress.org](${wordpress})`,
       ...Object.values(details).map(item => `- [${item[lang].heading}](${origin}${item.paths[lang]}) — ${item[lang].description}`),
       `- [${text["automation.label"]}](${url}#automation) — Make, n8n`,
       `- [${text["process.eyebrow"]}](${url}#process)`,
@@ -92,7 +93,7 @@ export function structuredData(language, origin, text, page = "home") {
       workLocation: place, description: details.profile[language].intro,
       knowsAbout: [sk ? "Autorský webdizajn" : "Original web design", sk ? "Vývoj na mieru" : "Custom development",
         ...webServices.map(key => details[key][language].label)],
-      email: CONTACT_EMAIL, sameAs: [linkedin, github, "https://www.instagram.com/oliver_libic_"] },
+      email: CONTACT_EMAIL, sameAs: [linkedin, github, wordpress, "https://www.instagram.com/oliver_libic_"] },
     { "@type": "WebSite", ...website, name: "Oliver Libič",
       url: origin + "/", inLanguage: ["sk", "en"], author: person, publisher: person },
   ];

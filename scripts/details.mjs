@@ -4,6 +4,7 @@ import { CONTACT_EMAIL } from "../inquiry.js";
 
 export const linkedin = "https://www.linkedin.com/in/oliverlibic/";
 export const github = "https://github.com/Oliso-Eu";
+export const wordpress = "https://profiles.wordpress.org/oliverlibic/";
 export const alternateName = "Oliver Libic";
 export const escape = value => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const arrow = '<img class="icon" src="/assets/icons/arrow-up-right.svg" alt="" width="24" height="24" />';
@@ -100,8 +101,11 @@ export function detailLayout(template, key, lang) {
           <p>${sk ? "Webdizajnér a vývojár z Bratislavy" : "Freelance web designer and developer based in Bratislava"}</p>
           ${profile ? `<p>${sk ? "V BE COOL pôsobím ako Digital Systems Manager." : "I also work as Digital Systems Manager at BE COOL."}</p>` : ""}
         </div>
-        <a href="${linkedin}" ${external}>LinkedIn ${arrow}</a>
-        ${profile ? `<a href="${github}" ${external}>GitHub ${arrow}</a>` : ""}
+        <div class="guide-profiles">
+          <a href="${linkedin}" ${external}>LinkedIn ${arrow}</a>
+          ${profile ? `<a href="${github}" ${external}>GitHub ${arrow}</a>
+          <a href="${wordpress}" ${external}>WordPress.org ${arrow}</a>` : ""}
+        </div>
       </div>
     </article>
     ${linkGroup(related,lang,relatedLabel)}

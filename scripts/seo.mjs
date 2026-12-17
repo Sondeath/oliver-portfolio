@@ -1,5 +1,5 @@
 import { details, projectPages, services as webServices } from "../content/details.mjs";
-import { linkedin } from "./details.mjs";
+import { alternateName, github, linkedin } from "./details.mjs";
 import { routes } from "../content/routes.mjs";
 import { archive } from "../content/archive.mjs";
 import { copy } from "../content/site-copy.mjs";
@@ -11,23 +11,29 @@ export const indexNowKey = "b44df15d1388415aabe6f17181cd62c5";
 const xml = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 
 const featured = [
-  { id: "marathon", key: "marathon", name: "Bratislava Marathon", url: "https://bratislavamarathon.sk/" },
-  { id: "becool-marathon", key: "web", name: "BeCool.sk", url: "https://www.becool.sk/podujatia/csob-maraton" },
-  { id: "becool-shop", key: "shop", name: "BeCool Shop", url: "https://shop.becool.sk/" },
-  { id: "sheruns", key: "sheruns", name: "SHEruns Shop", url: "https://shop.sheruns.sk/" },
+  { id: "marathon", key: "marathon", name: details.marathon.client, url: details.marathon.live },
+  { id: "becool-marathon", key: "web", name: details.becool.client, url: details.becool.live },
+  { id: "becool-shop", key: "shop", name: details.shoptet.client, url: details.shoptet.live },
+  { id: "sheruns", key: "sheruns", name: details.sheruns.client, url: details.sheruns.live },
   { id: "azb", key: "azb", title: "work.azbTitle", url: "https://azb-web.pages.dev/" },
 ];
 const projects = [...featured, ...archive];
 const imageUrl = (origin, id) => `${origin}/assets/projects/live/${id}.webp`;
+
+// Only the projects with an explicit website credit get a creator attribution.
+function creditedSite(page, person) {
+  const { client, live } = details[page];
+  return { "@type": "WebSite", "@id": live, name: client, url: live, creator: person };
+}
 
 // Optional, human-readable directory. All descriptions also appear on the pages.
 function directory(origin) {
   const sections = Object.entries(routes.home).map(([lang, path]) => {
     const text = copy[lang];
     const url = origin + path;
-    const highlights = featured.map(({ name, key, title }) =>
-      `${name ?? text[title]} (${text[`work.${key}Type`]})`);
-    const more = archive.map(({ name, id }) => `${name} (${text[`archive.${id}.type`]})`);
+    const highlights = featured.map(({ name, key, title, url }) =>
+      `[${name ?? text[title]}](${url}) (${text[`work.${key}Type`]})`);
+    const more = archive.map(({ name, id, url }) => `[${name}](${url}) (${text[`archive.${id}.type`]})`);
     return [
       `## ${lang === "sk" ? "Slovenčina" : "English"}`,
       "",
@@ -36,6 +42,7 @@ function directory(origin) {
       `- [${text["work.eyebrow"]}](${url}#work) — ${highlights.join(", ")}`,
       `- [${text["archive.title"]}](${url}#archive) — ${more.join(", ")}`,
       `- [Oliver Libič · LinkedIn](${linkedin})`,
+      `- [Oliver Libič · GitHub](${github})`,
       ...Object.values(details).map(item => `- [${item[lang].heading}](${origin}${item.paths[lang]}) — ${item[lang].description}`),
       `- [${text["automation.label"]}](${url}#automation) — Make, n8n`,
       `- [${text["process.eyebrow"]}](${url}#process)`,
@@ -43,7 +50,7 @@ function directory(origin) {
       `- [${text["contact.eyebrow"]}](${url}#contact) — ${CONTACT_EMAIL}`,
     ].join("\n");
   });
-  return ["# Oliver Libič", "> Web design & e-commerce · Bratislava, Slovakia", ...sections].join("\n\n") + "\n";
+  return [`# Oliver Libič (${alternateName})`, "> Freelance web designer and developer · Bratislava, Slovakia", ...sections].join("\n\n") + "\n";
 }
 
 export function crawlerFiles(origin) {
@@ -80,11 +87,12 @@ export function structuredData(language, origin, text, page = "home") {
     containedInPlace: { "@type": "Country", name: sk ? "Slovensko" : "Slovakia" } };
   const profileURL = origin + routes.profile[language];
   const identity = [
-    { "@type": "Person", ...person, name: "Oliver Libič", url: profileURL,
+    { "@type": "Person", ...person, name: "Oliver Libič", alternateName, givenName: "Oliver", familyName: "Libič", url: profileURL,
       jobTitle: sk ? "Webdizajnér a vývojár" : "Web designer and developer",
       workLocation: place, description: details.profile[language].intro,
-      knowsAbout: webServices.map(key => details[key][language].label),
-      email: CONTACT_EMAIL, sameAs: [linkedin, "https://www.instagram.com/oliver_libic_"] },
+      knowsAbout: [sk ? "Autorský webdizajn" : "Original web design", sk ? "Vývoj na mieru" : "Custom development",
+        ...webServices.map(key => details[key][language].label)],
+      email: CONTACT_EMAIL, sameAs: [linkedin, github, "https://www.instagram.com/oliver_libic_"] },
     { "@type": "WebSite", ...website, name: "Oliver Libič",
       url: origin + "/", inLanguage: ["sk", "en"], author: person, publisher: person },
   ];
@@ -104,7 +112,7 @@ export function structuredData(language, origin, text, page = "home") {
       ...(project || article ? {
         "@type": project ? "CreativeWork" : "Article", headline: entry.heading, author: person, inLanguage: language,
         mainEntityOfPage: { "@id": url + "#page" },
-        about: project ? { "@type": "WebSite", name: definition.client, url: definition.live }
+        about: project ? creditedSite(page, person)
           : ["shoptet", "shops"].map(k => ({ "@type": "Service", "@id": origin + routes[k][language] + "#service",
             name: details[k][language].heading, provider: person })),
       } : { "@type": "Service", serviceType: entry.heading, provider: person, areaServed: place }),
@@ -135,11 +143,15 @@ export function structuredData(language, origin, text, page = "home") {
   const portfolio = {
     "@type": "ItemList", "@id": url + "#work", name: text["work.eyebrow"],
     numberOfItems: projects.length,
-    itemListElement: projects.map(({ name, key, title, url, id }, index) => ({
-      "@type": "ListItem", position: index + 1, name: name ?? text[title],
-      url, image: imageUrl(origin, id),
-      description: key ? text[`work.${key}Type`] : text[`archive.${id}.type`],
-    })),
+    itemListElement: projects.map(({ name, key, title, url, id }, index) => {
+      const page = projectPages.find(k => details[k].live === url);
+      return {
+        "@type": "ListItem", position: index + 1, name: name ?? text[title],
+        url, image: imageUrl(origin, id),
+        description: key ? text[`work.${key}Type`] : text[`archive.${id}.type`],
+        ...(page && { item: creditedSite(page, person) }),
+      };
+    }),
   };
   return {
     "@context": "https://schema.org",

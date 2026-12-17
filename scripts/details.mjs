@@ -2,7 +2,9 @@ import { details, services, projectPages } from "../content/details.mjs";
 import { routes } from "../content/routes.mjs";
 import { CONTACT_EMAIL } from "../inquiry.js";
 
-export const linkedin = "https://sk.linkedin.com/in/oliverlibic";
+export const linkedin = "https://www.linkedin.com/in/oliverlibic/";
+export const github = "https://github.com/Oliso-Eu";
+export const alternateName = "Oliver Libic";
 export const escape = value => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const arrow = '<img class="icon" src="/assets/icons/arrow-up-right.svg" alt="" width="24" height="24" />';
 const external = 'target="_blank" rel="noopener noreferrer"';
@@ -49,19 +51,23 @@ export function detailLayout(template, key, lang) {
   const email = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(entry.subject);
   const action = `<a class="button" href="${email}">${escape(entry.action)}${arrow}</a>`;
   const target = live ?? routes[exampleKey][lang];
-  const example = live ? (sk ? "Otvoriť " : "Visit ") + client
+  const example = live ? (sk ? "Otvoriť " : "Visit ") + (project ? new URL(live).hostname.replace(/^www\./, "") : client)
     : (sk ? "Projekt · " : "Project · ") + details[exampleKey][lang].label;
   const heading = escape(entry.heading).replace(/e-shop/gi, '<span class="guide-word">$&</span>');
   const readMore = k => `<a class="guide-read" href="${routes[k][lang]}">${escape(details[k][lang].label)} ${arrow}</a>`;
   const more = { shoptet: "comparison", shops: "comparison", sheruns: "comparison" }[key];
+  const author = `<a href="${routes.profile[lang]}" rel="author">Oliver Libič</a>`;
+  const relatedLabel = profile ? (sk ? "Vybrané projekty" : "Featured projects")
+    : (sk ? "Ďalšie služby a projekty" : "More services and projects");
   const main = `<main id="main" class="guide section-pad" tabindex="-1">
     <article>
       <header class="guide-cover">
         <div>
           <a class="eyebrow guide-back" href="${home}#${section}"><span aria-hidden="true">←</span> ${sk ? "Portfólio" : "Portfolio"}</a>
-          <p class="eyebrow">${kind} · ${profile ? "" : "Oliver Libič · "}Bratislava</p>
+          <p class="eyebrow">${kind} · ${profile || project ? "" : "Oliver Libič · "}Bratislava</p>
           <h1>${heading}${entry.heading.endsWith("?") ? "" : '<span class="accent" aria-hidden="true">.</span>'}</h1>
           <p class="guide-lead">${escape(entry.intro)}</p>
+          ${project ? `<p class="guide-credit">${sk ? "Autor webu" : "Website by"} · ${author}</p>` : ""}
           ${action}
           ${more ? readMore(more) : ""}
         </div>
@@ -89,11 +95,16 @@ export function detailLayout(template, key, lang) {
         <div>${action}<a href="${email}">${CONTACT_EMAIL}</a></div>
       </section>
       <div class="guide-byline">
-        <div><strong>${profile ? "Oliver Libič" : `<a href="${routes.profile[lang]}" rel="author">Oliver Libič</a>`}</strong><p>${sk ? "Webdizajnér a vývojár na voľnej nohe v Bratislave" : "Freelance web designer and developer based in Bratislava"}</p></div>
+        <div>
+          <strong>${profile ? `Oliver Libič <span>(${alternateName})</span>` : author}</strong>
+          <p>${sk ? "Webdizajnér a vývojár na voľnej nohe v Bratislave" : "Freelance web designer and developer based in Bratislava"}</p>
+          ${profile ? `<p>${sk ? "V BE COOL pôsobím ako Digital Systems Manager." : "I also work as Digital Systems Manager at BE COOL."}</p>` : ""}
+        </div>
         <a href="${linkedin}" ${external}>LinkedIn ${arrow}</a>
+        ${profile ? `<a href="${github}" ${external}>GitHub ${arrow}</a>` : ""}
       </div>
     </article>
-    ${linkGroup(related,lang, profile ? (sk ? "Vybrané projekty" : "Featured projects") : (sk ? "Ďalšie služby a projekty" : "More services and projects"))}
+    ${linkGroup(related,lang,relatedLabel)}
   </main>`;
   // Share the header, language switch, footer and metadata with the home page.
   if (image) template = template

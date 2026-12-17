@@ -1,6 +1,6 @@
 // Keep public project entries to a name, category, preview and link.
 // Service advice must be independent of any client's internal processes.
-export const services = ["websites", "shops", "shoptet"];
+export const services = ["websites", "apps", "shops", "shoptet"];
 export const projectPages = ["marathon", "becool", "sheruns"];
 
 export const details = {
@@ -10,14 +10,15 @@ export const details = {
     sk: {
       label: "O mne", heading: "Oliver Libič",
       title: "Oliver Libič | Webdizajnér a vývojár z Bratislavy",
-      description: "Oliver Libič, webdizajnér a vývojár na voľnej nohe z Bratislavy. Autorský webdizajn, tvorba firemných stránok a e-shopov aj ich dlhodobá správa.",
-      intro: "Som webdizajnér a vývojár na voľnej nohe z Bratislavy. Pre firmy, športové kluby a organizátorov podujatí tvorím a spravujem webové stránky, e-shopy na Shoptete aj riešenia na mieru.",
+      description: "Oliver Libič (Oliver Libic), webdizajnér a vývojár z Bratislavy. Autorský webdizajn, webové aplikácie a e-shopy na mieru. Portfólio a kontakt.",
+      intro: "Som webdizajnér a vývojár na voľnej nohe z Bratislavy. Navrhujem a programujem firemné weby, webové aplikácie a e-shopy na mieru. Od prvého návrhu až po spustenie komunikujete priamo so mnou.",
       caption: "Náhľad webu Bratislava Marathon",
       subject: "Spolupráca na webe", action: "Napísať mi",
       section: "Ako pracujem",
       parts: [
         ["Autorský webdizajn", "Pri návrhu vychádzam z identity vašej značky. Typografiu, farby a rozloženie stránky volím tak, aby vynikol jej obsah aj na malom displeji.", "websites"],
-        ["Vývoj webov a e-shopov", "Dizajn aj vývoj riešite priamo so mnou. Pri výbere technológie zohľadním váš rozpočet, čas na prípravu a plány do budúcna.", "comparison"],
+        ["Vývoj webových aplikácií", "Navrhnem používateľské rozhranie a naprogramujem funkcie, ktoré potrebujete. Spolu určíme, čo má byť súčasťou prvej verzie.", "apps"],
+        ["E-shopy", "Tvorím e-shopy na mieru aj na Shoptete. Pri výbere riešenia zohľadním váš rozpočet, čas na prípravu a plány do budúcna.", "comparison"],
         ["Dlhodobá správa", "Aj po spustení sa na mňa môžete obrátiť s úpravami obsahu, dizajnu alebo funkcií. Rozsah ďalšej spolupráce si dohodneme podľa potreby."],
       ],
       note: ["Máte v pláne nový web?", "Napíšte mi pár viet o svojej značke a o tom, čo od webu očakávate. Ak už máte stránku, pridajte odkaz."],
@@ -25,14 +26,15 @@ export const details = {
     en: {
       label: "About me", heading: "Oliver Libič",
       title: "Oliver Libič | Freelance web designer and developer in Bratislava",
-      description: "Meet Oliver Libič, a freelance web designer and developer in Bratislava specialising in original web design, e-commerce and ongoing website support.",
-      intro: "I’m a freelance web designer and developer based in Bratislava. I design, build and maintain websites, Shoptet stores and custom online shops for businesses, sports clubs and event organisers.",
+      description: "Oliver Libič (Oliver Libic) is a freelance web designer and developer in Bratislava. Explore his work in web design, custom development and e-commerce.",
+      intro: "I’m a freelance web designer and developer based in Bratislava, Slovakia. I design and build business websites, web applications and custom online shops. You work directly with me from the first sketch to launch.",
       caption: "Preview of the Bratislava Marathon website",
       subject: "Website enquiry", action: "Get in touch",
       section: "How I work",
       parts: [
         ["Original web design", "I start with your brand’s visual identity. I choose type, colours and layouts that bring your content into focus, even on a small screen.", "websites"],
-        ["Web development and e-commerce", "You work directly with me on both design and development. I’ll help you choose a platform that fits your budget, timeline and plans for the future.", "comparison"],
+        ["Custom web development", "I design the interface and build the features of your web application. Together we’ll decide what needs to be in the first release.", "apps"],
+        ["E-commerce", "I build custom online shops and Shoptet stores. I’ll help you choose a platform that fits your budget, timeline and plans for the future.", "comparison"],
         ["Ongoing support", "After launch you can come back to me for content updates, design changes and new features. We can agree on the level of support you need."],
       ],
       note: ["Planning a new website?", "Tell me a little about your brand and what you want the site to achieve. If you have a website already, include a link."],
@@ -92,12 +94,12 @@ export const details = {
   },
   websites: {
     paths: { sk: "/tvorba-webov-bratislava/", en: "/en/web-design-bratislava/" },
-    image: "becool-marathon", related: ["becool", "marathon", "shops"],
+    image: "becool-marathon", related: ["becool", "apps", "shops"],
     sk: {
       label: "Firemné weby", heading: "Tvorba webov v Bratislave",
       title: "Tvorba webových stránok v Bratislave | Oliver Libič",
       description: "Oliver Libič navrhuje a vytvára firemné weby v Bratislave. Webdizajn na mieru, responzívny vývoj, redizajn existujúcej stránky a správa webu.",
-      intro: "Tvorím webové stránky pre firmy, značky a organizátorov podujatí. Navrhnem nový web alebo upravím ten súčasný tak, aby ľudia ľahko našli vašu ponuku aj kontakt.",
+      intro: "Som Oliver Libič, webdizajnér a vývojár z Bratislavy. Pre firmy a značky navrhujem weby na mieru. Ak už stránku máte, pomôžem vám s redizajnom aj ďalším vývojom.",
       caption: "Náhľad webu BeCool.sk",
       subject: "Nový firemný web", action: "Chcem naceniť web",
       section: "Ako vznikne váš web",
@@ -112,7 +114,7 @@ export const details = {
       label: "Business websites", heading: "Web design in Bratislava",
       title: "Business website design in Bratislava | Oliver Libič",
       description: "Oliver Libič designs and builds responsive business websites in Bratislava. Services include original design, website redesigns and ongoing support.",
-      intro: "I design websites for businesses, brands and event organisers. I can build a new site or improve your current one so visitors can easily explore your services and get in touch.",
+      intro: "I’m Oliver Libič, a freelance web designer and developer in Bratislava. I design and build custom websites for businesses and brands. If you have a website already, I can help redesign and extend it.",
       caption: "Preview of the BeCool.sk website",
       subject: "Business website enquiry", action: "Request a website quote",
       section: "Planning your website",
@@ -122,6 +124,56 @@ export const details = {
         ["Development and launch", "Once you approve the design, I’ll build and test the website, prepare it for search engines and show you how to update the content."],
       ],
       note: ["What should I send for a quote?", "Send a short description of your services, the languages you need and your preferred launch date. Include a link to your current site and mention any copy or photos you already have."],
+    },
+  },
+  apps: {
+    paths: { sk: "/vyvoj-webovych-aplikacii/", en: "/en/web-application-development/" },
+    related: ["websites", "shops", "profile"],
+    sk: {
+      label: "Webové aplikácie", heading: "Webové aplikácie na mieru",
+      title: "Vývoj webových aplikácií v Bratislave | Oliver Libič",
+      description: "Oliver Libič navrhuje a vyvíja webové aplikácie na mieru v Bratislave. Návrh rozhrania, prototyp, programovanie a ďalší rozvoj aplikácie.",
+      intro: "Potrebujete nástroj, v ktorom ľudia môžu pracovať priamo v prehliadači? Navrhnem rozhranie, pripravím prototyp a naprogramujem aplikáciu pre vašich zákazníkov alebo tím.",
+      subject: "Vývoj webovej aplikácie", action: "Prebrať moju aplikáciu",
+      table: {
+        caption: "Kedy stačí web?",
+        columns: ["Firemný web", "Aplikácia"],
+        rows: [
+          ["Cieľ", "Predstaviť ponuku", "Umožniť prácu s údajmi"],
+          ["Obsah", "Spoločný pre návštevníkov", "Podľa potrieb používateľa"],
+          ["Návrh", "Stránky a navigácia", "Obrazovky a ovládanie"],
+        ],
+      },
+      section: "Ako prebieha vývoj",
+      parts: [
+        ["Zadanie a rozsah", "Začneme tým, kto bude aplikáciu používať a čo v nej potrebuje zvládnuť. Vyberieme najdôležitejšie funkcie a dohodneme si rozsah prvej verzie."],
+        ["Prototyp rozhrania", "Na klikateľnom návrhu si vyskúšate, ako sa bude aplikácia ovládať. Zmeny rozloženia a navigácie tak môžeme zapracovať ešte pred programovaním."],
+        ["Programovanie a spustenie", "Naprogramujem dohodnuté funkcie a prepojenia. Pred nasadením si aplikáciu spoločne vyskúšame. Po spustení sa môžem postarať o údržbu a ďalší vývoj."],
+      ],
+      note: ["Koľko stojí vývoj aplikácie?", "Rozhoduje najmä rozsah funkcií, počet typov používateľov a prepojenia s inými službami. Na individuálne nacenenie mi pošlite stručný opis svojho zámeru a želaný termín."],
+    },
+    en: {
+      label: "Web applications", heading: "Custom web applications",
+      title: "Custom web application development in Bratislava | Oliver Libič",
+      description: "Oliver Libič is a freelance web developer in Bratislava, Slovakia. Services include interface design, prototyping and custom web application development.",
+      intro: "Need a tool your customers or team can use in a browser? I design the interface, build a prototype and develop the application around the tasks people need to complete.",
+      subject: "Custom web application enquiry", action: "Discuss my application",
+      table: {
+        caption: "When is a website enough?",
+        columns: ["Website", "Web app"],
+        rows: [
+          ["Goal", "Present your services", "Work with data"],
+          ["Content", "Shared by visitors", "Tailored to the user"],
+          ["Design", "Pages and navigation", "Screens and controls"],
+        ],
+      },
+      section: "How development works",
+      parts: [
+        ["Scope and priorities", "We’ll start with who will use the app and what they need to do. Together we’ll choose the essential features and agree on the scope of the first release."],
+        ["Interactive prototype", "You can try out a clickable version of the interface. This gives us a chance to refine the layout and navigation before development starts."],
+        ["Development and launch", "I’ll build the agreed features and integrations. We’ll test the application together before launch. I can also provide maintenance and develop new features afterwards."],
+      ],
+      note: ["What does a web app cost?", "The main factors are the features, user roles and integrations you need. Send me a short brief and a target date for an individual quote."],
     },
   },
   shops: {

@@ -50,7 +50,9 @@
 .guide-note a:not(.button) { text-decoration:underline; text-underline-offset:5px; }
 .guide-byline { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; padding:30px 0 64px; }
 .guide-byline strong { font-size:20px; font-weight:500; }
-.guide-byline a[rel="author"] { display:inline; text-decoration:underline; text-underline-offset:4px; }
+.guide-byline strong span { font-size: .8em; color: #c8bfd4; white-space: nowrap; }
+.guide-credit { margin-top: 16px; color: #d8c0fa; line-height: 1.6; }
+.guide a[rel="author"] { display:inline; text-decoration:underline; text-underline-offset:4px; }
 .guide-read {
   display:flex; align-items:center; gap:10px; width:fit-content;
   margin-top:20px; font-size:16px; line-height:1.55; color:#d5b9ff;

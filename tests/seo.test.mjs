@@ -1,3 +1,5 @@
+import { routes } from "../content/routes.mjs";
+import { studies, services, details } from "../content/details.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
@@ -14,7 +16,7 @@ test("only production advertises indexable SK and EN URLs to crawlers", () => {
     assert.match(robots, /Disallow: \/api\//);
     assert.doesNotMatch(robots, /Disallow: \/\s*$/m);
     const production = origin === productionOrigin;
-    assert.equal((sitemap.match(/<loc>/g) || []).length, production ? 2 : 0);
+    assert.equal((sitemap.match(/<loc>/g) || []).length, production ? Object.keys(routes).length * 2 : 0);
     assert.equal(robots.includes("Sitemap:"), production);
     assert.equal(Boolean(llms), production);
     assert.doesNotMatch(sitemap, /<lastmod>/); // Never invent content modification dates.
@@ -83,7 +85,7 @@ test("the public directory, image sitemap and structured data match the static p
 
 test("every image candidate and font is publishable, while QA/source files stay private", async () => {
   const publicFiles = new Set(files);
-  assert.deepEqual(files.filter(file => file.endsWith(".html")).sort(), ["en/index.html", "index.html"]);
+  assert.deepEqual(files.filter(file => file.endsWith(".html")).sort(), Object.values(routes).flatMap(page => Object.values(page)).map(path => path.slice(1) + "index.html").sort());
   assert.ok(publicFiles.has("_redirects"));
   assert.ok(!publicFiles.has("service-page.js") && !publicFiles.has("service-page.css"));
   for (const name of ["robots.txt", "sitemap.xml", "site.css", "en/index.html"]) assert.ok(publicFiles.has(name));
@@ -100,5 +102,49 @@ test("every image candidate and font is publishable, while QA/source files stay 
   for (const path of [...imagePaths, ...fontPaths]) {
     assert.ok(publicFiles.has(path), `Unpublished asset: ${path}`);
     await access(new URL("../" + path, import.meta.url));
+  }
+});
+
+test("service guides and project pages are distinct, bilingual, reachable and correctly attributed", () => {
+  const { sitemap, llms } = crawlerFiles(productionOrigin);
+  const titles = new Set(), descriptions = new Set();
+  for (const lang of ["sk", "en"]) {
+    const home = renderPage(template, lang, productionOrigin);
+    for (const page of [...studies, ...services]) {
+      const url = productionOrigin + routes[page][lang];
+      const entry = details[page][lang];
+      const html = renderPage(template, lang, productionOrigin, { page });
+      assert.ok(home.includes('href="' + routes[page][lang] + '"'));
+      assert.ok(llms.includes('](' + url + ')'));
+      assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
+      const block = sitemap.split('<loc>' + url + '</loc>')[1].split('</url>')[0];
+      assert.equal((block.match(/<image:loc>/g) ?? []).length, 1);
+      assert.ok(block.includes('/' + details[page].image + '.webp'));
+      assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+      assert.ok(html.includes('property="og:url" content="' + url + '"'));
+      assert.ok(html.includes('href="/guide.css"') && html.includes('src="/menu.js"'));
+      assert.doesNotMatch(html, /noindex|google-site-verification|src="\/app.js"|undefined|data-copy|aggregateRating/);
+      assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+      const body = html.split('<main')[1].split('</main>')[0];
+      for (const [title, bodyText] of entry.parts) {
+        assert.ok(body.includes(title) && body.includes(bodyText));
+      }
+      for (const [language, path] of Object.entries(routes[page])) {
+        assert.ok(html.includes('hreflang="' + language + '" href="' + productionOrigin + path + '"'));
+        assert.ok(html.includes('href="' + path + '" lang="' + language + '"'));
+      }
+      const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
+      const type = studies.includes(page) ? "Article" : "Service";
+      const entity = graph.find(node => node["@type"] === type);
+      assert.equal(entity.url, url);
+      assert.equal((entity.author ?? entity.provider)["@id"],productionOrigin + "/#oliver");
+      assert.ok(graph.find(n => n["@type"] === 'Person').sameAs.some(link => link.includes('linkedin.com/in/oliverlibic')));
+      const preview = renderPage(template, lang, "https://preview.example", {page});
+      assert.ok(preview.includes("noindex, nofollow"));
+      assert.ok(!preview.includes(productionOrigin));
+      assert.ok(!titles.has(entry.title) && !descriptions.has(entry.description));
+      titles.add(entry.title);
+      descriptions.add(entry.description);
+    }
   }
 });

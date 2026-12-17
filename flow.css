@@ -63,7 +63,7 @@
   opacity: calc(.35 + .65 * var(--work-arrival));
   translate: 0 calc(28px * (1 - var(--work-arrival)));
 }
-.motion-ready .work-project--shop {
+.motion-ready .work-project--marathon {
   translate: 0 calc(50px * (1 - var(--work-arrival)));
 }
 .motion-ready .work-project--web {

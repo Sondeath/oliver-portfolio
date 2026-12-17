@@ -2,7 +2,7 @@
 
 The current website implements the selected monitor-to-textile concept in the
 approved black/lilac palette. It is a static HTML/CSS/ES module site with native
-scrolling, a layered scroll-driven hero, four featured projects, an expandable
+scrolling, a layered scroll-driven hero, five featured projects, an expandable
 project archive, a concise service section and email contact.
 
 ## Preview and checks
@@ -77,13 +77,21 @@ used for browser QA. Navigation and project disclosure use native controls.
 Monitor and shirt originals, exact prompts and optimized WebP files are in
 assets/hero-purple. These are illustrative product concepts, not completed
 client merchandise. Project previews are browser captures documented in
-`qa-bilingual/project-sources.json`. The two BeCool displays are followed by
+`qa-bilingual/project-sources.json`. Bratislava Marathon and BeCool.sk lead the exhibition, followed by BeCool Shop,
 SHEruns Shop and the AZB preview. The archive is rendered at build time from
 `content/archive.mjs` with bilingual labels in `content/site-copy.mjs`.
 
 Inter and Anton are self-hosted Google Fonts under their included SIL OFL
 licenses. Existing licensed Lucide SVG icons are reused. Design exploration,
 prompts, source PNG files and QA reports are excluded from publication.
+
+## Service and project pages
+
+The home page, three service guides and three case studies have distinct SK and EN URLs.
+Edit copy, images and paired paths in content/details.mjs. The builder renders both languages
+with the shared site header and footer. It generates sitemap.xml, llms.txt, canonical URLs,
+reciprocal language links and structured data from those same entries. Keep the Google
+verification meta tag on the production home page.
 
 ## Cloudflare
 

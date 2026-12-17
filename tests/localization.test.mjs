@@ -72,7 +72,7 @@ test("every published project has a real local capture and the archive count is 
       assert.match(link, /target="_blank" rel="noopener noreferrer"/);
     }
     const rows = (html.match(/class="archive-row"/g) || []).length;
-    assert.equal(rows, projects.length - 4);
+    assert.equal(rows, projects.length - 5);
     assert.ok(html.includes(`<span>${language === "sk" ? "Ďalšie projekty" : "More projects"} (${rows})</span>`));
     assert.doesNotMatch(html, /ghostlayer\.uk|marekradic\.sk|loyalbyloy\.com|poshmarketingstudio\.com/);
   }
@@ -82,6 +82,8 @@ test("SHEruns stays featured and both athletics websites are marked as works in 
   for (const language of ["sk", "en"]) {
     const html = renderPage(template, language, origin);
     const [featured, archive] = html.split('<details class="archive-details"');
+    assert.ok(featured.includes('id="marathon"') && featured.includes('href="https://bratislavamarathon.sk/"'));
+    assert.ok(!archive.includes("bratislavamarathon.sk"));
     assert.match(featured, /href="https:\/\/shop\.sheruns\.sk\/"/);
     assert.match(featured, /href="https:\/\/azb-web\.pages\.dev\/"/);
     const status = language === "sk" ? "Vo vývoji" : "Work in progress";

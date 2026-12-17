@@ -10,7 +10,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderPage } from "./render-page.mjs";
 import { productionOrigin, crawlerFiles } from "./seo.mjs";
-import { retiredPageRedirects } from "../content/routes.mjs";
+import { routes, retiredPageRedirects } from "../content/routes.mjs";
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const output = resolve(root, "dist");
 const branchPreviewOrigin =
@@ -48,7 +48,8 @@ const styleFiles = [
   "brand.css",
 ];
 const sourceFiles = [
-  "index.html",
+  "menu.js",
+  "guide.css",
   "app.js",
   "motion.js",
   "liquid-aura.js",
@@ -77,7 +78,8 @@ const sourceFiles = [
     .filter((name) => name.endsWith(".svg") || name === "LICENSE")
     .map((name) => "assets/icons/" + name),
 ];
-export const files = [...sourceFiles, "site.css", "robots.txt", "sitemap.xml", "llms.txt", "en/index.html", "_redirects"];
+const pages = Object.entries(routes).flatMap(([page, paths]) => Object.entries(paths).map(([lang, path]) => ({ page, lang, file: path.slice(1) + "index.html" })));
+export const files = [...sourceFiles, ...pages.map(item => item.file), "site.css", "robots.txt", "sitemap.xml", "llms.txt", "_redirects"];
 export async function build() {
   const origin = publicationOrigin();
   // Verify the resolved absolute deletion target; never carry removed assets forward.
@@ -94,9 +96,11 @@ export async function build() {
     await copyFile(resolve(root, file), destination);
   }
   const template = await readFile(resolve(root, "index.html"), "utf8");
-  await writeFile(resolve(output, "index.html"), renderPage(template, "sk", origin));
-  await mkdir(resolve(output, "en"), { recursive: true });
-  await writeFile(resolve(output, "en/index.html"), renderPage(template, "en", origin));
+  for (const { page, lang, file } of pages) {
+    const destination = resolve(output, file);
+    await mkdir(dirname(destination), { recursive: true });
+    await writeFile(destination, renderPage(template, lang, origin, { page }));
+  }
   // Keep authoring files separate; preserve their cascade in one network request.
   const styles = await Promise.all(styleFiles.map(file => readFile(resolve(root, file), "utf8")));
   await writeFile(resolve(output, "site.css"), styles.join("\n"));

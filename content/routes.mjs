@@ -1,6 +1,8 @@
+import { details } from "./details.mjs";
 // Shared by page rendering, native language navigation and the sitemap.
 export const routes = {
   home: { sk: "/", en: "/en/" },
+  ...Object.fromEntries(Object.entries(details).map(([key, entry]) => [key, entry.paths])),
 };
 
 // Existing links lead to the offer in the same language; these are not pages.

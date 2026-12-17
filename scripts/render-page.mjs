@@ -1,13 +1,23 @@
+import { detailLayout, escape, homeLinks } from "./details.mjs";
+import { details } from "../content/details.mjs";
 import { copy, richCopyKeys } from "../content/site-copy.mjs";
 import { archive } from "../content/archive.mjs";
 import { productionOrigin, structuredData } from "./seo.mjs";
 import { routes } from "../content/routes.mjs";
 
-const escape = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 export function renderPage(template, language, origin, { page = "home", overrides = {} } = {}) {
   if (!copy[language]) throw new Error(`Unknown language: ${language}`);
   if (!routes[page]) throw new Error(`Unknown page: ${page}`);
   const strings = { ...copy[language], ...overrides };
+  if (page === "home") {
+    template = homeLinks(template, language);
+  } else {
+    const entry = details[page][language];
+    template = detailLayout(template, page, language);
+    strings["meta.title"] = entry.title;
+    strings["meta.imageAlt"] = entry.caption;
+    strings["meta.description"] = strings["meta.socialDescription"] = entry.description;
+  }
   const text = (key) => {
     if (!Object.hasOwn(strings, key)) throw new Error(`Missing ${language} copy: ${key}`);
     return strings[key];

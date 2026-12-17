@@ -239,6 +239,7 @@ const contentResize = new ResizeObserver(measure);
 contentResize.observe(work);
 contentResize.observe(services);
 contentResize.observe(processSection);
+contentResize.observe(document.querySelector("#faq"));
 contentResize.observe(contact);
 document.fonts.ready.then(measure);
 measure();

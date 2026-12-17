@@ -44,10 +44,16 @@ export function renderPage(template, language, origin, { page = "home", override
   html = html.replaceAll("https://oliverlibic.dev", origin);
   html = html.replace(/(<link rel="canonical" href=")[^"]+"/, `$1${origin}${path}"`);
   html = html.replace(/(<meta property="og:url" content=")[^"]+"/, `$1${origin}${path}"`);
-  html = html.replace("</head>", `<meta property="og:locale" content="${language === "en" ? "en_GB" : "sk_SK"}" />\n</head>`);
-  const schema = JSON.stringify(structuredData(language, origin, text("meta.description"), page)).replaceAll("<", "\\u003c");
-  html = html.replace("</head>", `<script type="application/ld+json">${schema}</script>\n</head>`);
-  if (origin !== productionOrigin) html = html.replace("</head>", '<meta name="robots" content="noindex, nofollow" />\n</head>');
+  const production = origin === productionOrigin;
+  const schema = JSON.stringify(structuredData(language, origin, strings, page)).replaceAll("<", "\\u003c");
+  const metadata = [
+    `<meta property="og:locale" content="${language === "en" ? "en_GB" : "sk_SK"}" />`,
+    `<meta property="og:locale:alternate" content="${language === "en" ? "sk_SK" : "en_GB"}" />`,
+    `<meta name="robots" content="${production ? "index, follow, max-image-preview:large" : "noindex, nofollow"}" />`,
+    production && path === "/" && '<meta name="google-site-verification" content="BAG_I8oVbSxNxRdM1_LutvjtcDl22j3icIFbgOSZZis" />',
+    `<script type="application/ld+json">${schema}</script>`,
+  ];
+  html = html.replace("</head>", () => "  " + metadata.filter(Boolean).join("\n    ") + "\n  </head>");
   if (/\bdata-copy(?:-attr)?=/.test(html)) throw new Error("Unrendered copy marker");
   return html;
 }

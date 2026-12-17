@@ -4,21 +4,25 @@ import { readFile, access } from "node:fs/promises";
 import { crawlerFiles, productionOrigin } from "../scripts/seo.mjs";
 import { renderPage } from "../scripts/render-page.mjs";
 import { files } from "../scripts/build.mjs";
+import { copy } from "../content/site-copy.mjs";
 
 const template = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
 test("only production advertises indexable SK and EN URLs to crawlers", () => {
   for (const origin of [productionOrigin, "https://preview.example"]) {
-    const { robots, sitemap } = crawlerFiles(origin);
+    const { robots, sitemap, llms } = crawlerFiles(origin);
     assert.match(robots, /Disallow: \/api\//);
     assert.doesNotMatch(robots, /Disallow: \/\s*$/m);
     const production = origin === productionOrigin;
     assert.equal((sitemap.match(/<loc>/g) || []).length, production ? 2 : 0);
     assert.equal(robots.includes("Sitemap:"), production);
+    assert.equal(Boolean(llms), production);
     assert.doesNotMatch(sitemap, /<lastmod>/); // Never invent content modification dates.
     for (const language of ["sk", "en"]) {
       const html = renderPage(template, language, origin);
       assert.equal(html.includes("noindex"), !production);
+      assert.equal(html.includes("max-image-preview:large"), production);
+      assert.equal(html.includes('name="google-site-verification"'), production && language === "sk");
       const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
       const page = schema["@graph"].find(item => item["@type"] === "WebPage");
       const url = origin + (language === "en" ? "/en/" : "/");
@@ -28,6 +32,51 @@ test("only production advertises indexable SK and EN URLs to crawlers", () => {
       assert.doesNotMatch(html, /href="\/(?:weby-a-eshopy|textil-a-predmety|en\/(?:websites-and-shops|clothing-and-merch))\//);
       if (production) assert.ok(sitemap.includes(`<loc>${url}</loc>`));
       assert.doesNotMatch(JSON.stringify(schema), /"(?:aggregateRating|review|telephone)":/);
+    }
+  }
+});
+
+test("the public directory, image sitemap and structured data match the static portfolio", () => {
+  const { sitemap, llms } = crawlerFiles(productionOrigin);
+  assert.ok(files.includes("llms.txt"));
+  for (const language of ["sk", "en"]) {
+    const html = renderPage(template, language, productionOrigin);
+    const head = html.split("</head>")[0];
+    const body = html.split("</head>")[1];
+    const graph = JSON.parse(head.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
+    const person = graph.find(item => item["@type"] === "Person");
+    const page = graph.find(item => item["@type"] === "WebPage");
+    assert.equal(page.mainEntity["@id"], person["@id"]);
+    assert.equal(person.workLocation.name, "Bratislava");
+    assert.ok(body.includes(person.email));
+    assert.equal((body.match(/<h1\b/g) || []).length, 1);
+    for (const question of ["price", "shop", "update", "manage"]) {
+      assert.ok(body.includes(copy[language][`faq.${question}.q`]));
+      assert.ok(body.includes(copy[language][`faq.${question}.a`]));
+    }
+    const services = graph.filter(item => item["@type"] === "Service");
+    assert.equal(services.length, 3);
+    for (const service of services) {
+      assert.equal(service.provider["@id"], person["@id"]);
+      assert.ok(body.includes(`id="${new URL(service["@id"]).hash.slice(1)}"`));
+      assert.ok(body.includes(service.description));
+    }
+    const list = graph.find(item => item["@type"] === "ItemList");
+    const block = sitemap.split(`<loc>${page.url}</loc>`)[1].split("</url>")[0];
+    assert.equal(list.numberOfItems, (body.match(/src="\/assets\/projects\/live\//g) || []).length);
+    assert.equal(list.numberOfItems, list.itemListElement.length);
+    assert.equal((block.match(/<image:loc>/g) || []).length, list.numberOfItems);
+    for (const project of list.itemListElement) {
+      assert.ok(body.includes(`href="${project.url}"`));
+      assert.ok(body.includes(`src="${new URL(project.image).pathname}"`));
+      assert.ok(block.includes(`<image:loc>${project.image}</image:loc>`));
+      assert.ok(llms.includes(project.name));
+      if (/^(AZB|SAZ)/.test(project.name)) {
+        assert.ok(project.description.includes(language === "sk" ? "Vo vývoji" : "Work in progress"));
+      }
+    }
+    for (const [, target] of llms.matchAll(/\]\((https:[^)]+)\)/g)) {
+      if (target.startsWith(page.url + "#")) assert.ok(body.includes(`id="${new URL(target).hash.slice(1)}"`));
     }
   }
 });

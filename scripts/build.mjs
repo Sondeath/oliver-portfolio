@@ -76,7 +76,7 @@ const sourceFiles = [
     .filter((name) => name.endsWith(".svg") || name === "LICENSE")
     .map((name) => "assets/icons/" + name),
 ];
-export const files = [...sourceFiles, "site.css", "robots.txt", "sitemap.xml", "en/index.html", "_redirects"];
+export const files = [...sourceFiles, "site.css", "robots.txt", "sitemap.xml", "llms.txt", "en/index.html", "_redirects"];
 export async function build() {
   const origin = publicationOrigin();
   // Verify the resolved absolute deletion target; never carry removed assets forward.
@@ -101,8 +101,9 @@ export async function build() {
   await writeFile(resolve(output, "site.css"), styles.join("\n"));
   await writeFile(resolve(output, "_redirects"), Object.entries(retiredPageRedirects)
     .map(([path, destination]) => `${path} ${destination} 301`).join("\n") + "\n");
-  const { robots, sitemap } = crawlerFiles(origin);
+  const { robots, sitemap, llms } = crawlerFiles(origin);
   await writeFile(resolve(output, "robots.txt"), robots);
+  await writeFile(resolve(output, "llms.txt"), llms);
   await writeFile(resolve(output, "sitemap.xml"), sitemap);
   return files.length;
 }

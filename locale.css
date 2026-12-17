@@ -57,5 +57,8 @@
   .site-header .wordmark { font-size: 20px; }
   .language-switch { gap: 1px; }
   .site-header { gap: 8px; }
-  :lang(en) .hero-eyebrow { font-size: 7.6px; letter-spacing: .12em; }
+}
+.hero-eyebrow { font-size: clamp(10px, 1vw, 14px); font-weight: 500; }
+@media (max-width: 560px) {
+  .hero-eyebrow { letter-spacing: .06em; }
 }

@@ -1,5 +1,5 @@
 import { routes } from "../content/routes.mjs";
-import { studies, services, details } from "../content/details.mjs";
+import { projectPages, services, details } from "../content/details.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
@@ -51,6 +51,31 @@ test("the author profile, buying guide and published examples are linked in both
       assert.ok(crawlerFiles(productionOrigin).llms.includes("](" + pageUrl + ")"));
       const preview = renderPage(template, lang, "https://preview.example", {page});
       assert.ok(preview.includes("noindex, nofollow") && !preview.includes(productionOrigin));
+    }
+  }
+});
+
+test("public project summaries stay separate from service advice in both languages", () => {
+  const internalDetails = /tréner|vyzdvih|poukážk|miest[ao] odberu|výdaj|na tréningu|training session|voucher|collection point|fulfilment|paid orders|coach(?:es)?\b/iu;
+  const clients = /sheruns|be\s?cool|marathon|\b(?:azb|saz)\b/i;
+  assert.doesNotMatch(crawlerFiles(productionOrigin).llms, internalDetails);
+  for (const lang of ["sk", "en"]) {
+    for (const page of Object.keys(routes)) {
+      const html = renderPage(template, lang, productionOrigin, { page });
+      assert.doesNotMatch(html, internalDetails, routes[page][lang]);
+      if (projectPages.includes(page)) {
+        assert.doesNotMatch(html, /guide-body|guide-part|case study|prípadová štúdia/i);
+        assert.ok(html.includes('href="' + details[page].live + '"'));
+      } else if (page === "comparison") {
+        assert.doesNotMatch(html, clients);
+        assert.doesNotMatch(html, /assets\/projects\//);
+      } else if (page === "home") {
+        assert.doesNotMatch(html.split('id="faq"')[1].split('</section>')[0], clients);
+        assert.doesNotMatch(html, /work-story|work-stories/);
+      } else {
+        const { caption, ...copy } = details[page][lang];
+        assert.doesNotMatch(JSON.stringify(copy), clients);
+      }
     }
   }
 });
@@ -165,7 +190,7 @@ test("service guides and project pages are distinct, bilingual, reachable and co
   const titles = new Set(), descriptions = new Set();
   for (const lang of ["sk", "en"]) {
     const home = renderPage(template, lang, productionOrigin);
-    for (const page of [...studies, ...services]) {
+    for (const page of [...projectPages, ...services]) {
       const url = productionOrigin + routes[page][lang];
       const entry = details[page][lang];
       const html = renderPage(template, lang, productionOrigin, { page });
@@ -184,7 +209,7 @@ test("service guides and project pages are distinct, bilingual, reachable and co
       assert.doesNotMatch(html, /noindex|google-site-verification|src="\/app.js"|undefined|data-copy|aggregateRating/);
       assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
       const body = html.split('<main')[1].split('</main>')[0];
-      for (const [title, bodyText] of entry.parts) {
+      for (const [title, bodyText] of entry.parts ?? []) {
         assert.ok(body.includes(title) && body.includes(bodyText));
       }
       for (const [language, path] of Object.entries(routes[page])) {
@@ -192,9 +217,10 @@ test("service guides and project pages are distinct, bilingual, reachable and co
         assert.ok(html.includes('href="' + path + '" lang="' + language + '"'));
       }
       const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
-      const type = studies.includes(page) ? "Article" : "Service";
+      const type = projectPages.includes(page) ? "CreativeWork" : "Service";
       const entity = graph.find(node => node["@type"] === type);
       assert.equal(entity.url, url);
+      if (projectPages.includes(page)) assert.equal(entity.about.url, details[page].live);
       assert.equal((entity.author ?? entity.provider)["@id"],productionOrigin + "/#oliver");
       assert.ok(graph.find(n => n["@type"] === 'Person').sameAs.some(link => link.includes('linkedin.com/in/oliverlibic')));
       const preview = renderPage(template, lang, "https://preview.example", {page});

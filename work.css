@@ -93,7 +93,6 @@
 .work-caption { line-height: 1.35; }
 .work-caption h3 { font-size: clamp(18px, 1.5vw, 23px); font-weight: 500; margin-bottom: 6px; }
 .work-caption p { font-size: clamp(13px, 1.1vw, 17px); color: #bfb1d0; }
-.work-caption .work-story-inline { display: none; }
 .work-caption a { display: inline-flex; margin-top: 12px; padding: 4px; margin-left: -4px; }
 .work-caption .icon, .work-highlight .icon {
   width: 32px;
@@ -111,23 +110,16 @@
   bottom: 3%;
   width: 240px;
 }
-/* The same copy has a spacious desktop position and follows its screen on mobile.
-   display:none keeps the alternate presentation out of the accessibility tree. */
-.work-stories, .work-highlights {
+.work-highlights {
   position: relative;
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6.5%;
   max-width: 1490px;
-  margin: -20px auto 0;
+  margin: 12px auto 0;
   padding: 0 min(4.5%, 67.05px) 42px;
 }
-.work-story-summary--marathon { grid-column: 2; grid-row: 1; }
-.work-story-summary--web { grid-column: 1; grid-row: 1; }
-.work-story-summary > p, .work-highlights article > p { color: #bfb1d0; font-size: 15px; line-height: 1.75; }
-.work-story-summary > .work-story-label { color: #c3a1f9; font-size: 12px; margin-bottom: 14px; letter-spacing: .04em; }
-.work-highlights { margin-top: 12px; }
 .work-highlight {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -147,9 +139,7 @@
 .work-highlight:is(:hover, :focus-visible) .work-display { box-shadow: 0 0 30px #a879ff55; }
 .work-highlight:is(:hover, :focus-visible) h3 { color: #c3a1f9; }
 @media (min-width: 761px) {
-  .work-highlights { row-gap: 0; }
-  .work-highlights article { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
-  .work-highlight { grid-template-rows: auto 1fr auto; }
+  .work-highlight { height: 100%; grid-template-rows: auto 1fr auto; margin-bottom: 0; }
 }
 .work-section .archive-details {
   margin: 0 max(4.5%, calc((100% - 1356px) / 2));
@@ -198,11 +188,8 @@
   }
   .work-caption h3 { font-size: 23px; }
   .work-caption p { font-size: 14px; }
-  .work-caption h3, .work-caption > p:not(.work-story-inline) { padding-right: 50px; }
-  .work-caption .work-story-inline { display: block; margin-top: 18px; font-size: 14px; line-height: 1.75; max-width: 620px; }
-  .work-stories { display: none; }
+  .work-caption h3, .work-caption > p { padding-right: 50px; }
   .work-highlights { padding-inline: 6%; margin-top: 0; column-gap: 5%; }
-  .work-highlights article > p { font-size: 14px; }
   .work-caption a { position: absolute; right: 0; top: 0; margin: 0; }
   .work-section .archive-details { margin-inline: 6%; }
   .work-section .archive-details > summary { font-size: 16px; padding-block: 22px; }

@@ -17,7 +17,7 @@ export function renderPage(template, language, origin, { page = "home", override
     const entry = details[page][language];
     template = detailLayout(template, page, language);
     strings["meta.title"] = entry.title;
-    strings["meta.imageAlt"] = entry.caption;
+    strings["meta.imageAlt"] = entry.caption ?? strings["meta.imageAlt"];
     strings["meta.description"] = strings["meta.socialDescription"] = entry.description;
   }
   const text = (key) => {

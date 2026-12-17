@@ -1,4 +1,4 @@
-import { details, services, studies } from "../content/details.mjs";
+import { details, services, projectPages } from "../content/details.mjs";
 import { routes } from "../content/routes.mjs";
 import { CONTACT_EMAIL } from "../inquiry.js";
 
@@ -17,7 +17,7 @@ export function linkGroup(keys, lang, label) {
 export function homeLinks(html, lang) {
   const sk = lang === "sk";
   return html
-    .replace("<!-- studies -->", linkGroup(studies, lang, sk ? "Ako vznikli tieto projekty" : "Behind the projects"))
+    .replace("<!-- projectPages -->", linkGroup(projectPages, lang, sk ? "Vybrané projekty" : "Featured projects"))
     .replace("<!-- services -->", linkGroup(services, lang, sk ? "Podrobne o službách" : "Explore my services"))
     .replace("<!-- comparison -->", `<a href="${routes.comparison[lang]}" data-copy="faq.shop.link"></a>`)
     .replace("<!-- profile -->", `<a class="profile-link" href="${linkedin}" ${external}>Oliver Libič · LinkedIn ${arrow}</a>`);
@@ -33,14 +33,15 @@ function comparisonTable({caption, columns, rows}, lang) {
 
 export function detailLayout(template, key, lang) {
   const sk = lang === "sk";
-  const { image, related, client, live, example: exampleKey = related[0], [lang]: entry } = details[key];
-  const study = studies.includes(key);
+  const { image, related, client, live, [lang]: entry } = details[key];
+  const project = projectPages.includes(key);
   const profile = key === "profile";
   const comparison = key === "comparison";
   const kind = profile ? entry.label : comparison ? (sk ? "Porovnanie" : "Comparison")
-    : study ? (sk ? "Prípadová štúdia" : "Case study") : (sk ? "Služba" : "Service");
+    : project ? (sk ? "Projekt" : "Project") : (sk ? "Služba" : "Service");
   const home = routes.home[lang];
-  const section = profile ? "top" : study ? "work" : "services";
+  const section = profile ? "top" : project ? "work" : "services";
+  const exampleKey = related[0];
   const imageBase = "/assets/projects/live/" + image;
   const [width,height] = image === "becool-shop" ? [1085,1085] : image === "marathon" ? [960,600] : [1280,800];
   const candidates = (image === "marathon" ? [352] : [480,800]).map(w => imageBase + "-" + w + ".webp " + w + "w");
@@ -49,7 +50,7 @@ export function detailLayout(template, key, lang) {
   const action = `<a class="button" href="${email}">${escape(entry.action)}${arrow}</a>`;
   const target = live ?? routes[exampleKey][lang];
   const example = live ? (sk ? "Otvoriť " : "Visit ") + client
-    : (sk ? "Prípadová štúdia · " : "Case study · ") + details[exampleKey][lang].label;
+    : (sk ? "Projekt · " : "Project · ") + details[exampleKey][lang].label;
   const heading = escape(entry.heading).replace(/e-shop/gi, '<span class="guide-word">$&</span>');
   const readMore = k => `<a class="guide-read" href="${routes[k][lang]}">${escape(details[k][lang].label)} ${arrow}</a>`;
   const more = { shoptet: "comparison", shops: "comparison", sheruns: "comparison" }[key];
@@ -64,23 +65,22 @@ export function detailLayout(template, key, lang) {
           ${action}
           ${more ? readMore(more) : ""}
         </div>
-        <figure>
+        ${entry.table ? comparisonTable(entry.table, lang) : `<figure>
           <a href="${target}" ${live ? external : ""}>
             <span class="guide-window">
               <img src="${imageBase}.webp" srcset="${candidates.join(", ")}" sizes="(max-width: 860px) 90vw, (max-width: 1490px) 46vw, 680px" alt="${escape(entry.caption)}" width="${width}" height="${height}" fetchpriority="high" />
             </span>
             <span class="guide-view">${escape(example)}${arrow}</span>
           </a>
-        </figure>
+        </figure>`}
       </header>
-      ${entry.table ? comparisonTable(entry.table, lang) : ""}
-      <section class="guide-body">
+      ${project ? "" : `<section class="guide-body">
         <h2>${escape(entry.section)}<span class="accent">.</span></h2>
         <div>${entry.parts.map(([title, body, link], i)=>`<section class="guide-part">
           <span class="eyebrow" aria-hidden="true">0${i+1}</span>
           <div><h3>${escape(title)}</h3><p>${escape(body)}</p>${link ? readMore(link) : ""}</div>
         </section>`).join("\n")}</div>
-      </section>
+      </section>`}
       <section id="contact" class="guide-note">
         <img class="guide-stamp" src="/assets/work-liquid/odtlacok-o-640.webp" alt="" width="640" height="640" loading="lazy" decoding="async" fetchpriority="low" />
         <p class="eyebrow">${sk ? "Spolupráca" : "Working together"}</p>
@@ -93,15 +93,16 @@ export function detailLayout(template, key, lang) {
         <a href="${linkedin}" ${external}>LinkedIn ${arrow}</a>
       </div>
     </article>
-    ${linkGroup(related,lang,sk ? "Ďalšie služby a projekty" : "More services and projects")}
+    ${linkGroup(related,lang, profile ? (sk ? "Vybrané projekty" : "Featured projects") : (sk ? "Ďalšie služby a projekty" : "More services and projects"))}
   </main>`;
   // Share the header, language switch, footer and metadata with the home page.
-  return template
+  if (image) template = template
     .replaceAll("assets/hero-purple/social-preview.jpg", "assets/projects/live/" + image + ".webp")
     .replace("image/jpeg", "image/webp")
     .replace('property="og:image:width" content="1200"', 'property="og:image:width" content="' + width + '"')
-    .replace('property="og:image:height" content="630"', 'property="og:image:height" content="' + height + '"')
-    .replace('property="og:type" content="website"', 'property="og:type" content="' + (profile ? "profile" : study || comparison ? "article" : "website") + '"')
+    .replace('property="og:image:height" content="630"', 'property="og:image:height" content="' + height + '"');
+  return template
+    .replace('property="og:type" content="website"', 'property="og:type" content="' + (profile ? "profile" : comparison ? "article" : "website") + '"')
     .replace(/<main\b[^]*?<\/main>/, () => main)
     .replace(/(?:    <link rel="preload" as="image".*\n)+/, `    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-medium.woff2" crossorigin />
     <link rel="preload" as="image" href="/assets/work-liquid/liquid-aura-960.webp" fetchpriority="high" />

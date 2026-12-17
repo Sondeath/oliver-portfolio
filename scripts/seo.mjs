@@ -1,4 +1,4 @@
-import { details, studies, services as webServices } from "../content/details.mjs";
+import { details, projectPages, services as webServices } from "../content/details.mjs";
 import { linkedin } from "./details.mjs";
 import { routes } from "../content/routes.mjs";
 import { archive } from "../content/archive.mjs";
@@ -52,7 +52,7 @@ export function crawlerFiles(origin) {
   const robots = "User-agent: *\nDisallow: /api/\n" +
     (production ? `\nSitemap: ${origin}/sitemap.xml\n` : "");
   const urls = production ? Object.entries(routes).flatMap(([key, page]) => {
-    const ids = key === "home" ? projects.map(item => item.id) : [details[key].image];
+    const ids = key === "home" ? projects.map(item => item.id) : [details[key].image].filter(Boolean);
     const images = ids.map(id =>
       `    <image:image><image:loc>${xml(imageUrl(origin, id))}</image:loc></image:image>`);
 
@@ -91,21 +91,20 @@ export function structuredData(language, origin, text, page = "home") {
   if (page !== "home") {
     const definition = details[page];
     const entry = definition[language];
-    const study = studies.includes(page);
+    const project = projectPages.includes(page);
     const profile = page === "profile";
-    const article = study || page === "comparison";
-    const target = profile ? person : { "@id": url + (article ? "#article" : "#service") };
-    const image = imageUrl(origin, definition.image);
+    const article = page === "comparison";
+    const target = profile ? person : { "@id": url + (project ? "#project" : article ? "#article" : "#service") };
+    const image = definition.image ? imageUrl(origin, definition.image) : origin + "/assets/hero-purple/social-preview.jpg";
     const breadcrumb = { "@id": url + "#breadcrumb" };
     const related = new Set(definition.related);
-    if (profile) related.add("marathon");
-    for (const [, , link] of entry.parts) if (link) related.add(link);
+    for (const [, , link] of entry.parts ?? []) if (link) related.add(link);
     const entity = profile ? [] : [{
       ...target, url, image, name: entry.heading, description: entry.intro,
-      ...(article ? {
-        "@type": "Article", headline: entry.heading, author: person, inLanguage: language,
+      ...(project || article ? {
+        "@type": project ? "CreativeWork" : "Article", headline: entry.heading, author: person, inLanguage: language,
         mainEntityOfPage: { "@id": url + "#page" },
-        about: study ? { "@type": "WebSite", name: definition.client, url: definition.live }
+        about: project ? { "@type": "WebSite", name: definition.client, url: definition.live }
           : ["shoptet", "shops"].map(k => ({ "@type": "Service", "@id": origin + routes[k][language] + "#service",
             name: details[k][language].heading, provider: person })),
       } : { "@type": "Service", serviceType: entry.heading, provider: person, areaServed: place }),
@@ -139,7 +138,7 @@ export function structuredData(language, origin, text, page = "home") {
     itemListElement: projects.map(({ name, key, title, url, id }, index) => ({
       "@type": "ListItem", position: index + 1, name: name ?? text[title],
       url, image: imageUrl(origin, id),
-      description: key ? [text[`work.${key}Type`], text[`work.${key}Story`]].join(". ") : text[`archive.${id}.type`],
+      description: key ? text[`work.${key}Type`] : text[`archive.${id}.type`],
     })),
   };
   return {

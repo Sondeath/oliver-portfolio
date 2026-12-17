@@ -11,7 +11,7 @@ export const details = {
       label: "O mne", heading: "Oliver Libič",
       title: "Oliver Libič | Webdizajnér a vývojár z Bratislavy",
       description: "Oliver Libič (Oliver Libic), webdizajnér a vývojár z Bratislavy. Autorský webdizajn, webové aplikácie a e-shopy na mieru. Portfólio a kontakt.",
-      intro: "Som webdizajnér a vývojár na voľnej nohe z Bratislavy. Navrhujem a programujem firemné weby, webové aplikácie a e-shopy na mieru. Od prvého návrhu až po spustenie komunikujete priamo so mnou.",
+      intro: "Som webdizajnér a vývojár z Bratislavy. Ako freelancer navrhujem a programujem firemné weby, webové aplikácie a e-shopy na mieru. Od prvého návrhu až po spustenie komunikujete priamo so mnou.",
       caption: "Náhľad webu Bratislava Marathon",
       subject: "Spolupráca na webe", action: "Napísať mi",
       section: "Ako pracujem",

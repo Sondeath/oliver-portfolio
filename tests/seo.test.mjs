@@ -23,6 +23,10 @@ test("the author profile, buying guide and published examples are linked in both
       assert.equal(author.name, "Oliver Libič");
       assert.equal(author.alternateName, "Oliver Libic");
       assert.equal(author.workLocation.name, "Bratislava");
+      if (lang === "sk") {
+        assert.match(author.description, /Ako freelancer\b/);
+        assert.doesNotMatch(html, /na voľnej nohe/iu);
+      }
       assert.ok(author.knowsAbout.includes(details.apps[lang].label));
       assert.ok(author.sameAs.includes("https://github.com/Oliso-Eu"));
       assert.ok(html.includes('href="' + authorPath + '"'));

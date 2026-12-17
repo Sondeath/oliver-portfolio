@@ -97,7 +97,7 @@ export function detailLayout(template, key, lang) {
       <div class="guide-byline">
         <div>
           <strong>${profile ? `Oliver Libič <span>(${alternateName})</span>` : author}</strong>
-          <p>${sk ? "Webdizajnér a vývojár na voľnej nohe v Bratislave" : "Freelance web designer and developer based in Bratislava"}</p>
+          <p>${sk ? "Webdizajnér a vývojár z Bratislavy" : "Freelance web designer and developer based in Bratislava"}</p>
           ${profile ? `<p>${sk ? "V BE COOL pôsobím ako Digital Systems Manager." : "I also work as Digital Systems Manager at BE COOL."}</p>` : ""}
         </div>
         <a href="${linkedin}" ${external}>LinkedIn ${arrow}</a>

@@ -20,7 +20,7 @@ export function linkGroup(keys, lang, label) {
 export function homeLinks(html, lang) {
   const sk = lang === "sk";
   return html
-    .replace("<!-- projectPages -->", linkGroup(projectPages, lang, sk ? "Vybrané projekty" : "Featured projects"))
+    .replace("<!-- projectPages -->", linkGroup(projectPages, lang, sk ? "O projektoch" : "Project pages"))
     .replace("<!-- services -->", linkGroup(services, lang, sk ? "Podrobne o službách" : "Explore my services"))
     .replace("<!-- comparison -->", `<a href="${routes.comparison[lang]}" data-copy="faq.shop.link"></a>`)
     .replace("<!-- profile -->", `<a class="profile-link" href="${linkedin}" ${external}>Oliver Libič · LinkedIn ${arrow}</a>`);
@@ -36,7 +36,7 @@ function comparisonTable({caption, columns, rows}, lang) {
 
 export function detailLayout(template, key, lang) {
   const sk = lang === "sk";
-  const { image, related, client, live, [lang]: entry } = details[key];
+  const { image, related, live, [lang]: entry } = details[key];
   const project = projectPages.includes(key);
   const profile = key === "profile";
   const comparison = key === "comparison";
@@ -46,20 +46,21 @@ export function detailLayout(template, key, lang) {
   const section = profile ? "top" : project ? "work" : "services";
   const exampleKey = related[0];
   const imageBase = "/assets/projects/live/" + image;
-  const [width,height] = image === "becool-shop" ? [1085,1085] : image === "marathon" ? [960,600] : [1280,800];
-  const candidates = (image === "marathon" ? [352] : [480,800]).map(w => imageBase + "-" + w + ".webp " + w + "w");
+  const [width,height] = image === "marathon" ? [960,600] : image === "sheruns" ? [800,460] : [1280,800];
+  const candidates = (image === "marathon" ? [352] : [480,800]).filter(w => w < width)
+    .map(w => imageBase + "-" + w + ".webp " + w + "w");
   candidates.push(imageBase + ".webp " + width + "w");
   const email = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(entry.subject);
   const action = `<a class="button" href="${email}">${escape(entry.action)}${arrow}</a>`;
   const target = live ?? routes[exampleKey][lang];
-  const example = live ? (sk ? "Otvoriť " : "Visit ") + (project ? new URL(live).hostname.replace(/^www\./, "") : client)
+  const example = live ? (sk ? "Otvoriť " : "Visit ") + new URL(live).hostname.replace(/^www\./, "")
     : (sk ? "Projekt · " : "Project · ") + details[exampleKey][lang].label;
   const heading = escape(entry.heading).replace(/e-shop/gi, '<span class="guide-word">$&</span>');
   const readMore = k => `<a class="guide-read" href="${routes[k][lang]}">${escape(details[k][lang].label)} ${arrow}</a>`;
-  const more = { shoptet: "comparison", shops: "comparison", sheruns: "comparison" }[key];
+  const more = { shoptet: "comparison", shops: "comparison" }[key];
   const author = `<a href="${routes.profile[lang]}" rel="author">Oliver Libič</a>`;
-  const relatedLabel = profile ? (sk ? "Vybrané projekty" : "Featured projects")
-    : (sk ? "Ďalšie služby a projekty" : "More services and projects");
+  const relatedLabel = profile ? (sk ? "Vybrané projekty" : "Selected work")
+    : (sk ? "Pozrite si aj" : "See also");
   const main = `<main id="main" class="guide section-pad" tabindex="-1">
     <article>
       <header class="guide-cover">

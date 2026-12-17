@@ -28,7 +28,7 @@ export function readInquiry(data) {
 export function validateInquiry(value) {
   const errors = {};
   if (!value.name || value.name.length > 120)
-    errors.name = "Vyplňte meno, najviac 120 znakov.";
+    errors.name = value.name ? "Meno môže mať najviac 120 znakov." : "Zadajte svoje meno.";
   if (
     !value.email ||
     value.email.length > 254 ||
@@ -36,9 +36,9 @@ export function validateInquiry(value) {
   )
     errors.email = "Zadajte platnú e-mailovú adresu.";
   if (!value.description || value.description.length > 5000)
-    errors.description = "Opíšte zadanie, najviac 5 000 znakov.";
+    errors.description = value.description ? "Skráťte text na 5 000 znakov." : "Napíšte, čo potrebujete.";
   if (value.company.length > 160 || value.budget.length > 160)
-    errors.description = "Firma a rozpočet môžu mať najviac 160 znakov.";
+    errors.description = "Názov firmy aj údaj o rozpočte môžu mať každý najviac 160 znakov.";
   if (
     value.quantity &&
     (!/^\d+$/.test(value.quantity) ||
@@ -46,7 +46,7 @@ export function validateInquiry(value) {
       Number(value.quantity) > 1000000)
   )
     errors.quantity =
-      "Zadajte celý počet kusov od 1 do 1 000 000, alebo pole nechajte prázdne.";
+      "Zadajte celé číslo od 1 do 1 000 000 alebo nechajte pole prázdne.";
   if (value.deadline) {
     const parsed = new Date(value.deadline);
     if (
@@ -54,7 +54,7 @@ export function validateInquiry(value) {
       Number.isNaN(parsed.getTime()) ||
       parsed.toISOString().slice(0, 10) !== value.deadline
     )
-      errors.deadline = "Skontrolujte želaný termín.";
+      errors.deadline = "Skontrolujte zadaný dátum.";
   }
   return errors;
 }
@@ -70,7 +70,7 @@ export function formatInquiry(value) {
     ...(value.company ? ["Firma: " + value.company] : []),
     ...(value.quantity ? ["Približný počet kusov: " + value.quantity] : []),
     ...(value.deadline
-      ? ["Želaný termín: " + value.deadline.split("-").reverse().join(".")]
+      ? ["Termín: " + value.deadline.split("-").reverse().join(".")]
       : []),
     ...(value.budget ? ["Predstava o rozpočte: " + value.budget] : []),
     "",

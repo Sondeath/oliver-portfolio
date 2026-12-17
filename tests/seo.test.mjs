@@ -48,7 +48,7 @@ test("the author profile, buying guide and published examples are linked in both
       } else if (page !== "home") {
         assert.ok(body.includes('href="' + authorPath + '" rel="author"'));
       }
-      if (["home", "profile", "shops", "shoptet", "sheruns"].includes(page)) {
+      if (["home", "profile", "shops", "shoptet"].includes(page)) {
         assert.ok(body.includes('href="' + comparisonPath + '"'));
       }
       if (page === "comparison") {
@@ -69,8 +69,9 @@ test("the author profile, buying guide and published examples are linked in both
 });
 
 test("public project summaries stay separate from service advice in both languages", () => {
-  const internalDetails = /tréner|vyzdvih|poukážk|miest[ao] odberu|výdaj|na tréningu|training session|voucher|collection point|fulfilment|paid orders|coach(?:es)?\b/iu;
-  const clients = /sheruns|be\s?cool|marathon|\b(?:azb|saz)\b/i;
+  const internalDetails = /tréner|vyzdvih|poukážk|miest[ao] odberu|výdaj|na tréningu|kuriér|odbern[éýá]|uhraden\S* objednáv|osobn\S* odber|training session|voucher|collection point|pick[ -]?up|fulfil[l]?ment|paid orders|courier|coach(?:es)?\b/iu;
+  const clients = /sheruns|be\s?cool|marathon|\b(?:azb|saz)\b|nedelka|zakopane|vibeclub|ph sport horses|jump studio/i;
+  const platforms = /shoptet|wordpress|woocommerce|n8n|make\.com/i;
   assert.doesNotMatch(crawlerFiles(productionOrigin).llms, internalDetails);
   for (const lang of ["sk", "en"]) {
     for (const page of Object.keys(routes)) {
@@ -78,12 +79,21 @@ test("public project summaries stay separate from service advice in both languag
       assert.doesNotMatch(html, internalDetails, routes[page][lang]);
       if (projectPages.includes(page)) {
         assert.doesNotMatch(html, /guide-body|guide-part|case study|prípadová štúdia/i);
+        assert.doesNotMatch(JSON.stringify(details[page][lang]), platforms);
+        assert.doesNotMatch(html.split('<main')[1].split('</main>')[0], platforms);
         assert.ok(html.includes('href="' + details[page].live + '"'));
-      } else if (page === "comparison") {
+      } else if (page === "comparison" || page === "shoptet") {
         assert.doesNotMatch(html, clients);
         assert.doesNotMatch(html, /assets\/projects\//);
       } else if (page === "home") {
         assert.doesNotMatch(html.split('id="faq"')[1].split('</section>')[0], clients);
+        assert.doesNotMatch(html.split('id="work"')[1].split('</section>')[0], platforms);
+        const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+        const projects = schema["@graph"].find(item => item["@type"] === "ItemList");
+        for (const project of projects.itemListElement) assert.doesNotMatch(project.description, platforms);
+        for (const [key, value] of Object.entries(copy[lang])) {
+          if (/^(services|automation|process|faq|contact)\./.test(key)) assert.doesNotMatch(value, clients, key);
+        }
         assert.doesNotMatch(html, /work-story|work-stories/);
       } else {
         const { caption, ...copy } = details[page][lang];
@@ -219,7 +229,7 @@ test("service guides and project pages are distinct, bilingual, reachable and co
       assert.ok(llms.includes('](' + url + ')'));
       assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
       const block = sitemap.split('<loc>' + url + '</loc>')[1].split('</url>')[0];
-      if (page === "apps") {
+      if (page === "apps" || page === "shoptet") {
         assert.doesNotMatch(block, /<image:loc>/);
         assert.doesNotMatch(html, /assets\/projects\//);
         assert.match(html, /<table class="guide-compare">/);

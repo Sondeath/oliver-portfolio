@@ -13,7 +13,7 @@ const xml = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").
 const featured = [
   { id: "marathon", key: "marathon", name: details.marathon.client, url: details.marathon.live },
   { id: "becool-marathon", key: "web", name: details.becool.client, url: details.becool.live },
-  { id: "becool-shop", key: "shop", name: details.shoptet.client, url: details.shoptet.live },
+  { id: "becool-shop", key: "shop", name: "BeCool Shop", url: "https://shop.becool.sk/" },
   { id: "sheruns", key: "sheruns", name: details.sheruns.client, url: details.sheruns.live },
   { id: "azb", key: "azb", title: "work.azbTitle", url: "https://azb-web.pages.dev/" },
 ];
@@ -45,7 +45,7 @@ function directory(origin) {
       `- [Oliver Libič · GitHub](${github})`,
       `- [Oliver Libič · WordPress.org](${wordpress})`,
       ...Object.values(details).map(item => `- [${item[lang].heading}](${origin}${item.paths[lang]}) — ${item[lang].description}`),
-      `- [${text["automation.label"]}](${url}#automation) — Make, n8n`,
+      `- [${text["automation.label"]}](${url}#automation) — ${text["automation.intro"]}`,
       `- [${text["process.eyebrow"]}](${url}#process)`,
       `- [${text["faq.heading"]}](${url}#faq) — ${text["faq.price.q"]} ${text["faq.shop.q"]}`,
       `- [${text["contact.eyebrow"]}](${url}#contact) — ${CONTACT_EMAIL}`,

@@ -89,6 +89,11 @@ test("every image candidate and font is publishable, while QA/source files stay 
   for (const name of ["robots.txt", "sitemap.xml", "site.css", "en/index.html"]) assert.ok(publicFiles.has(name));
   assert.ok(files.every(file => !/^(qa-|design-|content\/|tests\/|scripts\/)|\.(ttf|prompt\.txt)$/.test(file)));
   const html = renderPage(template, "sk", productionOrigin);
+  for (const icon of ["favicon.svg", "favicon.ico"]) {
+    assert.ok(publicFiles.has(icon));
+    assert.ok(html.includes(`href="/${icon}"`));
+    await access(new URL("../" + icon, import.meta.url));
+  }
   const imagePaths = [...html.matchAll(/(?:src="|(?:srcset|imagesrcset)="|, )(\/assets\/[^\s",]+)/g)].map(match => match[1].slice(1));
   const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
   const fontPaths = [...css.matchAll(/url\("(assets\/fonts\/[^\"]+)"\)/g)].map(match => match[1]);

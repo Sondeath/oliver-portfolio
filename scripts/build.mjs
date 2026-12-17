@@ -52,6 +52,7 @@ const sourceFiles = [
   "app.js",
   "motion.js",
   "liquid-aura.js",
+  "favicon.ico",
   "favicon.svg",
   "assets/brand/main-logo-384.webp",
   "assets/brand/main-logo-768.webp",

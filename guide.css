@@ -70,6 +70,19 @@
   .guide-note a:not(.button) { font-size:14px; }
   .guide-byline { padding-bottom:40px; }
 }
+/* Keep the article in place while the mobile menu loads. Without JavaScript
+   the three navigation links stay in the space above the back link. */
+@media (max-width:760px) {
+  html:not(.js) .guide-page .site-header::after { content:""; width:46px; }
+  html:not(.js) .guide-page .desktop-nav {
+    position:absolute; top:calc(100% - 15px); inset-inline:var(--gutter);
+    width:auto; justify-content:space-between;
+  }
+  html:not(.js) .guide-page .desktop-nav a { padding-block:6px; }
+}
+@media (max-width:560px) {
+  html:not(.js) .guide-page .site-header { height:80px; min-height:0; flex-wrap:nowrap; }
+}
 @media (max-width:360px) {
   .guide .button { font-size:13px; gap:8px; padding-inline:10px; }
   .guide .button img { flex-shrink:0; }

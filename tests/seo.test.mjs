@@ -123,6 +123,9 @@ test("service guides and project pages are distinct, bilingual, reachable and co
       assert.ok(html.includes('rel="canonical" href="' + url + '"'));
       assert.ok(html.includes('property="og:url" content="' + url + '"'));
       assert.ok(html.includes('href="/guide.css"') && html.includes('src="/menu.js"'));
+      assert.equal((html.match(/rel="preload" as="image"/g) ?? []).length, 1);
+      assert.match(html, /rel="preload" as="image" href="\/assets\/work-liquid\/liquid-aura-960\.webp"/);
+      assert.match(html, /class="guide-stamp"[^>]+loading="lazy"/);
       assert.doesNotMatch(html, /noindex|google-site-verification|src="\/app.js"|undefined|data-copy|aggregateRating/);
       assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
       const body = html.split('<main')[1].split('</main>')[0];

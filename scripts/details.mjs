@@ -64,6 +64,7 @@ export function detailLayout(template, key, lang) {
         </section>`).join("\n")}</div>
       </section>
       <section id="contact" class="guide-note">
+        <img class="guide-stamp" src="/assets/work-liquid/odtlacok-o-640.webp" alt="" width="640" height="640" loading="lazy" decoding="async" fetchpriority="low" />
         <p class="eyebrow">${sk ? "Spolupráca" : "Working together"}</p>
         <h2>${escape(entry.note[0])}</h2>
         <p>${escape(entry.note[1])}</p>
@@ -84,7 +85,9 @@ export function detailLayout(template, key, lang) {
     .replace('property="og:image:height" content="630"', 'property="og:image:height" content="' + height + '"')
     .replace('property="og:type" content="website"', 'property="og:type" content="' + (study ? "article" : "website") + '"')
     .replace(/<main\b[^]*?<\/main>/, () => main)
-    .replace(/    <link rel="preload" as="image".*\n/g, "")
+    .replace(/(?:    <link rel="preload" as="image".*\n)+/, `    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-medium.woff2" crossorigin />
+    <link rel="preload" as="image" href="/assets/work-liquid/liquid-aura-960.webp" fetchpriority="high" />
+`)
     .replace('<script src="/app.js"', '<link rel="stylesheet" href="/guide.css" />\n    <script src="/menu.js"')
     .replace("<body>", '<body class="guide-page" id="top">')
     .replace('class="wordmark brand" href="#top"', 'class="wordmark brand" href="'+home+'"')

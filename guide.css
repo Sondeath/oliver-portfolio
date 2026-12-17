@@ -38,9 +38,9 @@
   padding: clamp(24px,5vw,76px); isolation: isolate; position: relative;
   overflow: hidden; background: #17111e; border-top: 1px solid #73548d;
 }
-.guide-note::after {
-  content:""; position:absolute; inset:0 0 0 55%; z-index:-1;
-  background: url('/assets/work-liquid/odtlacok-o-640.webp') center / cover; opacity:.34;
+.guide-stamp {
+  position:absolute; top:0; right:0; z-index:-1; pointer-events:none;
+  width:45%; height:100%; object-fit:cover; opacity:.34;
   mask-image:linear-gradient(to right,transparent,#000);
 }
 .guide-note h2 { margin: 16px 0 22px; max-width: 22ch; }
@@ -64,7 +64,7 @@
   .guide-part { gap:8px; grid-template-columns:25px 1fr; padding:24px 0; }
   .guide-part span { padding-top:5px; }
   .guide-part p,.guide-note > p:not(.eyebrow) { font-size:15px; }
-  .guide-note::after { opacity:.15; }
+  .guide-stamp { opacity:.15; }
   .guide .button { font-size:14px; padding:14px 16px; gap:15px; }
   .guide-note { padding-inline:20px; }
   .guide-note a:not(.button) { font-size:14px; }

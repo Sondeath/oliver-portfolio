@@ -87,11 +87,20 @@ prompts, source PNG files and QA reports are excluded from publication.
 
 ## Service and project pages
 
-The home page, three service guides and three case studies have distinct SK and EN URLs.
+The home page, author profile, buying guide, three service guides and three case studies have distinct SK and EN URLs.
 Edit copy, images and paired paths in content/details.mjs. The builder renders both languages
 with the shared site header and footer. It generates sitemap.xml, llms.txt, canonical URLs,
 reciprocal language links and structured data from those same entries. Keep the Google
 verification meta tag on the production home page.
+
+## Search engine notifications
+
+The production build includes the public IndexNow verification file. Preview builds
+omit it. After deployment, run `npm run indexnow -- /o-mne/ /en/about/` with the
+canonical paths whose content changed. The command checks the public proof and
+compares each live page with the local production build before notifying IndexNow.
+Do not pass tracking parameters, unpublished links or unchanged pages. An accepted
+notification confirms receipt only. Indexing and visibility are measured separately.
 
 ## Cloudflare
 

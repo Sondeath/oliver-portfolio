@@ -105,7 +105,7 @@ let frame = 0,
 let workStart = 0, servicesStart = 0, servicesHeight = 0, contactStart = 0;
 let processStart = 0, processHeight = 0;
 let liquidEffect, servicesEffect, contactEffect;
-const nav = [...document.querySelectorAll(".desktop-nav a")];
+const nav = [...document.querySelectorAll('.desktop-nav a[href^="#"]')];
 function measure() {
   start = hero.getBoundingClientRect().top + window.scrollY;
   sectionHeight = hero.offsetHeight;

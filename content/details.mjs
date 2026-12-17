@@ -3,6 +3,94 @@ export const services = ["websites", "shops", "shoptet"];
 export const studies = ["marathon", "becool", "sheruns"];
 
 export const details = {
+  profile: {
+    paths: { sk: "/o-mne/", en: "/en/about/" },
+    image: "marathon", related: ["websites", "shops", "shoptet"],
+    example: "marathon",
+    sk: {
+      label: "O mne", heading: "Oliver Libič",
+      title: "Oliver Libič | Webdizajnér a vývojár z Bratislavy",
+      description: "Ako Oliver Libič navrhuje, tvorí a spravuje weby a e-shopy. Ukážky práce pre Bratislava Marathon, BeCool a SHEruns od návrhu po každodennú prevádzku.",
+      intro: "Som webdizajnér a vývojár na voľnej nohe z Bratislavy. Pre firmy, športové kluby a organizátorov podujatí tvorím a spravujem webové stránky, e-shopy na Shoptete aj riešenia na mieru.",
+      caption: "Bratislava Marathon · Kalendár bežeckých podujatí",
+      subject: "Spolupráca na webe", action: "Napísať mi",
+      section: "Čo mám na starosti",
+      parts: [
+        ["Návrh firemného webu", "Keď som navrhoval web BeCool, na tú istú stránku prichádzali bežci aj firmy. Bežec hľadá, kde sa prihlásiť. Firma sa chce rozhodnúť, či sa jej oplatí stať sa partnerom podujatia. Preto som pre partnerov pripravil samostatnú časť s podujatiami, fotografiami a kontaktmi.", "becool"],
+        ["Správa webu počas sezóny", "Na webe Bratislava Marathon sa moja práca opakuje pri každom kole série. Keď otvoríme ďalšiu registráciu, kontrolujem termín, disciplíny aj to, kam vedie tlačidlo na úvodnej stránke. Prejdem slovenskú aj anglickú verziu a overím, že výsledky predošlého kola zostali dostupné.", "marathon"],
+        ["Predaj a výdaj objednávok", "Pre BeCool Shop som na Shoptete pripravil predaj kolekcií k pretekom. Pri SHEruns som riešil aj prácu ľudí, ktorí objednávky odovzdávajú. Tréner potrebuje vedieť, ktoré tričká má vziať na tréning do svojho mesta. Podľa toho som navrhol evidenciu objednávok a výdaja.", "comparison"],
+      ],
+      note: ["Ako začneme?", "Napíšte mi, čo má zákazník na stránke vybaviť a kto sa oňho postará po odoslaní formulára alebo objednávky. Ak už máte web, pridajte odkaz. Navrhnem rozsah prác a pripravím individuálnu cenovú ponuku."],
+    },
+    en: {
+      label: "About me", heading: "Oliver Libič",
+      title: "Oliver Libič | Freelance web designer and developer in Bratislava",
+      description: "Meet Oliver Libič, a Bratislava-based web designer and developer. See his role in Bratislava Marathon, BeCool and SHEruns, from design to day-to-day operations.",
+      intro: "I’m a freelance web designer and developer based in Bratislava, Slovakia. I build and maintain websites, Shoptet stores and custom online shops for businesses, sports clubs and event organisers.",
+      caption: "Bratislava Marathon · Race calendar",
+      subject: "Website enquiry", action: "Get in touch",
+      section: "What I do",
+      parts: [
+        ["Designing business websites", "When I designed BeCool’s site, runners and potential sponsors were arriving on the same page. A runner wants to enter a race. A sponsor wants to decide whether to support it. I gave partners a dedicated section with events, photos and the right people to contact.", "becool"],
+        ["Managing a site throughout the season", "Each round of the Bratislava Marathon running series brings a new set of checks. When registration opens, I follow the link from the home page and check the date and race categories in Slovak and English. I also make sure runners can still reach the previous round’s results.", "marathon"],
+        ["Selling and handing over orders", "I set up BeCool Shop on Shoptet to sell race collections. For SHEruns, I also designed the tools that help coaches hand over orders. A coach needs to know which shirts to bring to a training session in their city. That shaped the way the team tracks orders and collections.", "comparison"],
+      ],
+      note: ["Where do we start?", "Tell me what a visitor should be able to do and who takes over once they send an enquiry or place an order. If you have a website, include the link. I’ll suggest a scope and prepare an individual quote."],
+    },
+  },
+  comparison: {
+    paths: { sk: "/shoptet-alebo-eshop-na-mieru/", en: "/en/shoptet-vs-custom-store/" },
+    image: "sheruns", related: ["shoptet", "shops", "sheruns"],
+    example: "sheruns",
+    sk: {
+      label: "Shoptet alebo e-shop na mieru?", heading: "Shoptet alebo e-shop na mieru?",
+      title: "Shoptet alebo e-shop na mieru? BeCool a SHEruns | Oliver Libič",
+      description: "Ako sa rozhodnúť medzi Shoptetom a vlastným e-shopom podľa jednej objednávky. Oliver Libič porovnáva predaj oblečenia v BeCool Shop a SHEruns.",
+      intro: "Pri bežnom predaji oblečenia by som najprv preveril Shoptet. Ak po každej úhrade ručne triedite objednávky pre ľudí v rôznych mestách, oplatí sa porovnať dostupné doplnky s vlastným riešením.",
+      caption: "SHEruns Shop · Oblečenie na vyzdvihnutie na tréningu",
+      subject: "Výber riešenia pre e-shop", action: "Prebrať výber e-shopu",
+      section: "Skúška na jednej objednávke",
+      parts: [
+        ["Začnite jedným tričkom", "Vyberte produkt s viacerými veľkosťami. Vložte do košíka posledné M, dokončite skúšobnú objednávku a potom ju stornujte. Kedy sa kus prestal ponúkať ďalšiemu zákazníkovi? Kto ho po storne vrátil do predaja? Odpovede si zapíšte pre obidve riešenia."],
+        ["Prejdite cestu od platby po prevzatie", "V BeCool Shop som riešil, ako zákazník nájde svoju kolekciu a veľkosť. Pri SHEruns musel tím po úhrade vedieť aj to, do ktorého mesta má tričko poslať trénerovi. Pri porovnávaní si nechajte ukázať, ako človek zodpovedný za výdaj získa zoznam zaplatených objednávok pre jedno miesto."],
+        ["Vyskúšajte výnimku", "V SHEruns si bežkyňa môže kúpiť aj poukážku. Má iné platobné pokyny a po úhrade príde e-mailom. Zvolil som samostatnú objednávku, aby sa poukážka nedostala medzi veci na balenie. Pri vašom sortimente môže podobnú výnimku predstavovať predobjednávka alebo výmena veľkosti.", "sheruns"],
+      ],
+      table: {
+        caption: "Dva obchody so športovým oblečením",
+        columns: ["BeCool Shop", "SHEruns Shop"],
+        rows: [
+          ["Riešenie", "Shoptet", "E-shop na mieru"],
+          ["Výber", "Kolekcia k podujatiu, produkt a veľkosť", "Oblečenie podľa veľkosti a mesta tréningu alebo poukážka"],
+          ["Práca tímu", "Príprava kategórií a variantov pre ďalší ročník", "Triedenie uhradených objednávok podľa mesta a evidencia prevzatia"],
+        ],
+      },
+      note: ["Čo zahrnúť do ceny?", "Pri Shoptete si spočítajte nastavenie, úpravu vzhľadu, tarif a potrebné doplnky. Pri vlastnom riešení počítajte s vývojom, prevádzkou aj údržbou. Pri oboch odhadnite, koľko času tím strávi ručným spracovaním objednávok za mesiac. Cenu pripravím individuálne podľa vášho spôsobu predaja."],
+    },
+    en: {
+      label: "Shoptet or a custom store?", heading: "Shoptet or a custom store?",
+      title: "Shoptet vs a custom store | BeCool and SHEruns by Oliver Libič",
+      description: "Use one order to compare Shoptet and custom development. Oliver Libič explains how two sportswear shops handle product variants, payments and collection.",
+      intro: "For a straightforward clothing shop, I’d check Shoptet first. If your team manually sorts every paid order for colleagues in different cities, compare the available add-ons with a custom build.",
+      caption: "SHEruns Shop · Clothing collected at training sessions",
+      subject: "Choosing a platform for my shop", action: "Discuss my options",
+      section: "Test a single order",
+      parts: [
+        ["Start with one shirt", "Choose a product that comes in several sizes. Add the last medium to your basket, place a test order and cancel it. When did that shirt become unavailable to other buyers? Who put it back on sale after the cancellation? Record the answers for both options."],
+        ["Follow the payment through to collection", "For BeCool Shop I focused on how customers find their collection and size. At SHEruns, the team also needs to know which city’s coach should receive each shirt. Ask for a demonstration of how the person handling collection gets a list of paid orders for one location."],
+        ["Try an exception", "A SHEruns runner can also buy a gift voucher. The payment instructions differ and the voucher arrives by email after payment. I separated the orders so vouchers stay off packing lists. Your equivalent might be a pre-order or a size exchange.", "sheruns"],
+      ],
+      table: {
+        caption: "Two sportswear shops I built",
+        columns: ["BeCool Shop", "SHEruns Shop"],
+        rows: [
+          ["Platform", "Shoptet", "Custom store"],
+          ["Selection", "Race collection, product and size", "Clothing by size and training city, or a voucher"],
+          ["Team workflow", "Preparing categories and variants for the next edition", "Grouping paid orders by city and tracking collection"],
+        ],
+      },
+      note: ["What should the quote include?", "For Shoptet, count setup, design changes, the subscription and any add-ons. For a custom build, include development, hosting and maintenance. Estimate how much time your team would spend processing orders manually each month in either case. I quote each project individually."],
+    },
+  },
   websites: {
     paths: { sk: "/tvorba-webov-bratislava/", en: "/en/web-design-bratislava/" },
     image: "becool-marathon", related: ["becool", "marathon", "shops"],
@@ -10,7 +98,7 @@ export const details = {
       title: "Tvorba webových stránok v Bratislave | Oliver Libič",
       description: "Ako navrhujem firemný web od prvej návštevy po dopyt. Pozrite si príklady BeCool a Bratislava Marathon a zistite, čo potrebujem na nacenenie.",
       label: "Firemné weby", heading: "Tvorba webov v Bratislave",
-      intro: "Som Oliver Libič, webdizajnér a vývojár z Bratislavy. Pre firmy a organizátorov podujatí navrhujem weby, na ktorých návštevník nájde správnu službu a vie, ako si ju objednať.",
+      intro: "Som Oliver Libič, webdizajnér a vývojár z Bratislavy. Tvorím a spravujem webové stránky pre malé firmy a organizátorov podujatí. Pre BeCool som navrhol web agentúry, pre Bratislava Marathon dvojjazyčný web s kalendárom behov a odkazmi na registráciu.",
       caption: "BeCool.sk · Detail športového podujatia",
       subject: "Nový firemný web", action: "Chcem naceniť web",
       section: "Ako vznikne váš web",
@@ -25,7 +113,7 @@ export const details = {
       title: "Business website design in Bratislava | Oliver Libič",
       description: "Explore how Oliver Libič plans and builds business websites in Bratislava, with examples from BeCool and Bratislava Marathon and a checklist for a quote.",
       label: "Business websites", heading: "Web design in Bratislava",
-      intro: "I’m Oliver Libič, a freelance web designer and developer in Bratislava. I build websites for businesses and event organisers around what visitors come to do, from requesting a quote to entering a race.",
+      intro: "I’m Oliver Libič, a freelance web designer and developer in Bratislava. I build and maintain websites for small businesses and event organisers. I designed BeCool’s agency site and built a bilingual race calendar with registration links for Bratislava Marathon.",
       caption: "BeCool.sk · Event detail page", subject: "Business website enquiry", action: "Request a website quote",
       section: "Planning your website",
       parts: [

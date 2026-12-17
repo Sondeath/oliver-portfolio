@@ -16,6 +16,7 @@
 .guide-cover .eyebrow:not(a), .guide-note .eyebrow { color: #c3a1f9; }
 .guide h1, .guide h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: 1.1; text-transform: uppercase; text-wrap: balance; letter-spacing: -.012em; }
 .guide h1 { font-size: clamp(56px,6.45vw,98px); margin: 18px 0 24px; }
+.guide-word { white-space:nowrap; }
 .guide h2 { font-size: clamp(42px,4.35vw,64px); }
 .guide-lead { color: #d1c7dd; font-size: clamp(16px,1.25vw,19px); line-height: 1.72; max-width: 49ch; }
 .guide .button { margin-top: 30px; gap: 24px; padding: 16px 21px; min-height: 56px; }
@@ -49,6 +50,30 @@
 .guide-note a:not(.button) { text-decoration:underline; text-underline-offset:5px; }
 .guide-byline { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; padding:30px 0 64px; }
 .guide-byline strong { font-size:20px; font-weight:500; }
+.guide-byline a[rel="author"] { display:inline; text-decoration:underline; text-underline-offset:4px; }
+.guide-read {
+  display:flex; align-items:center; gap:10px; width:fit-content;
+  margin-top:20px; font-size:16px; line-height:1.55; color:#d5b9ff;
+  text-decoration:underline; text-underline-offset:4px;
+}
+.guide-read .icon { width:16px; height:16px; flex:none; }
+.guide-compare {
+  width:100%; table-layout:fixed; border-collapse:collapse; text-align:left;
+  margin:0 0 clamp(44px,6vw,88px); font-size:clamp(16px,1.2vw,18px);
+  line-height:1.6; color:#d7cde5;
+}
+.guide-compare caption { text-align:left; font-size:clamp(24px,3vw,42px); line-height:1.2; margin-bottom:28px; color:var(--white); }
+.guide-compare :is(th,td) { padding:20px 2vw 20px 0; border-top:1px solid #574663; vertical-align:top; }
+.guide-compare th { font-weight:500; color:var(--white); }
+.guide-compare thead th { color:#c3a1f9; }
+.guide-compare tr > :first-child { width:23%; }
+.guide-compare tr > :last-child { padding-right:0; }
+.guide-compare tbody tr:last-child { border-bottom:1px solid #574663; }
+@media (max-width:620px) {
+  .guide-compare { font-size:14px; line-height:1.55; }
+  .guide-compare :is(th,td) { padding:13px 10px 13px 0; overflow-wrap:anywhere; hyphens:auto; }
+  .guide-compare tr > :first-child { width:25%; }
+}
 .guide-byline p { margin:2px 0 0; font-size:14px; }
 .guide .guide-links { margin-bottom:64px; }
 @media (max-width:860px) {
@@ -71,7 +96,7 @@
   .guide-byline { padding-bottom:40px; }
 }
 /* Keep the article in place while the mobile menu loads. Without JavaScript
-   the three navigation links stay in the space above the back link. */
+   the navigation links stay in the space above the back link. */
 @media (max-width:760px) {
   html:not(.js) .guide-page .site-header::after { content:""; width:46px; }
   html:not(.js) .guide-page .desktop-nav {

@@ -9,6 +9,8 @@ export function renderPage(template, language, origin, { page = "home", override
   if (!copy[language]) throw new Error(`Unknown language: ${language}`);
   if (!routes[page]) throw new Error(`Unknown page: ${page}`);
   const strings = { ...copy[language], ...overrides };
+  template = template.replaceAll("<!-- about -->",
+    `<a href="${routes.profile[language]}"${page === "profile" ? ' aria-current="page"' : ""}><span>${details.profile[language].label}</span></a>`);
   if (page === "home") {
     template = homeLinks(template, language);
   } else {

@@ -7,8 +7,63 @@ import { crawlerFiles, productionOrigin } from "../scripts/seo.mjs";
 import { renderPage } from "../scripts/render-page.mjs";
 import { files } from "../scripts/build.mjs";
 import { copy } from "../content/site-copy.mjs";
+import { notification } from "../scripts/indexnow.mjs";
 
 const template = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
+test("the author profile, buying guide and published examples are linked in both languages", () => {
+  for (const lang of ["sk", "en"]) {
+    const authorPath = routes.profile[lang], comparisonPath = routes.comparison[lang];
+    for (const page of Object.keys(routes)) {
+      const html = renderPage(template, lang, productionOrigin, { page });
+      const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
+      const author = graph.find(n => n["@type"] === "Person");
+      assert.equal(author.url, productionOrigin + authorPath);
+      assert.equal(author["@id"], productionOrigin + "/#oliver");
+      assert.ok(html.includes('href="' + authorPath + '"'));
+      const body = html.split("</head>")[1];
+      assert.doesNotMatch(body, /<!-- (?:about|comparison) -->|undefined|NaN/);
+      for (const [_, href] of body.matchAll(/href="(\/[^"#]*)/g)) {
+        assert.ok(Object.values(routes).some(pair => Object.values(pair).includes(href)), "Missing local page " + href);
+      }
+      if (page === "profile") {
+        const profile = graph.find(n => n["@type"] === "ProfilePage");
+        assert.equal(profile.mainEntity["@id"], author["@id"]);
+        assert.equal(profile.url, author.url);
+        assert.ok(body.includes(author.description));
+        for (const key of ["marathon", "becool", "comparison"]) assert.ok(body.includes('href="' + routes[key][lang] + '"'));
+      } else if (page !== "home") {
+        assert.ok(body.includes('href="' + authorPath + '" rel="author"'));
+      }
+      if (["home", "profile", "shops", "shoptet", "sheruns"].includes(page)) {
+        assert.ok(body.includes('href="' + comparisonPath + '"'));
+      }
+      if (page === "comparison") {
+        assert.match(body, /<table class="guide-compare">/);
+        const article = graph.find(n => n["@type"] === "Article");
+        assert.equal(article.author["@id"], author["@id"]);
+        assert.equal(article.url, productionOrigin + comparisonPath);
+        assert.equal(article.about.length, 2);
+      }
+      const pageUrl = productionOrigin + routes[page][lang];
+      assert.ok(html.includes('rel="canonical" href="' + pageUrl + '"'));
+      assert.ok(crawlerFiles(productionOrigin).sitemap.includes("<loc>" + pageUrl + "</loc>"));
+      assert.ok(crawlerFiles(productionOrigin).llms.includes("](" + pageUrl + ")"));
+      const preview = renderPage(template, lang, "https://preview.example", {page});
+      assert.ok(preview.includes("noindex, nofollow") && !preview.includes(productionOrigin));
+    }
+  }
+});
+
+test("IndexNow only accepts explicit canonical portfolio routes", () => {
+  const body = notification(["/o-mne/", "/o-mne/", "/en/about/"]);
+  assert.equal(body.host, new URL(productionOrigin).hostname);
+  assert.deepEqual(body.urlList, [productionOrigin + "/o-mne/", productionOrigin + "/en/about/"]);
+  assert.match(body.key, /^[a-zA-Z0-9-]{8,128}$/);
+  for (const paths of [[], ["/api/"], ["//example.com"], ["/#work"], ["https://preview.example/"], ["/o-mne/?q=1"]]) {
+    assert.throws(() => notification(paths), /canonical/);
+  }
+});
 
 test("only production advertises indexable SK and EN URLs to crawlers", () => {
   for (const origin of [productionOrigin, "https://preview.example"]) {

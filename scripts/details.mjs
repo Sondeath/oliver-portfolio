@@ -19,33 +19,50 @@ export function homeLinks(html, lang) {
   return html
     .replace("<!-- studies -->", linkGroup(studies, lang, sk ? "Ako vznikli tieto projekty" : "Behind the projects"))
     .replace("<!-- services -->", linkGroup(services, lang, sk ? "Podrobne o službách" : "Explore my services"))
+    .replace("<!-- comparison -->", `<a href="${routes.comparison[lang]}" data-copy="faq.shop.link"></a>`)
     .replace("<!-- profile -->", `<a class="profile-link" href="${linkedin}" ${external}>Oliver Libič · LinkedIn ${arrow}</a>`);
+}
+
+function comparisonTable({caption, columns, rows}, lang) {
+  return `<table class="guide-compare">
+    <caption>${escape(caption)}</caption>
+    <thead><tr><th scope="col">${lang === "sk" ? "Téma" : "Topic"}</th>${columns.map(name => `<th scope="col">${escape(name)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([label, ...cells]) => `<tr><th scope="row">${escape(label)}</th>${cells.map(text => `<td>${escape(text)}</td>`).join("")}</tr>`).join("\n")}</tbody>
+  </table>`;
 }
 
 export function detailLayout(template, key, lang) {
   const sk = lang === "sk";
-  const { image, related, client, live, [lang]: entry } = details[key];
+  const { image, related, client, live, example: exampleKey = related[0], [lang]: entry } = details[key];
   const study = studies.includes(key);
-  const kind = study ? (sk ? "Prípadová štúdia" : "Case study") : (sk ? "Služba" : "Service");
+  const profile = key === "profile";
+  const comparison = key === "comparison";
+  const kind = profile ? entry.label : comparison ? (sk ? "Porovnanie" : "Comparison")
+    : study ? (sk ? "Prípadová štúdia" : "Case study") : (sk ? "Služba" : "Service");
   const home = routes.home[lang];
-  const section = study ? "work" : "services";
+  const section = profile ? "top" : study ? "work" : "services";
   const imageBase = "/assets/projects/live/" + image;
   const [width,height] = image === "becool-shop" ? [1085,1085] : image === "marathon" ? [960,600] : [1280,800];
   const candidates = (image === "marathon" ? [352] : [480,800]).map(w => imageBase + "-" + w + ".webp " + w + "w");
   candidates.push(imageBase + ".webp " + width + "w");
   const email = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(entry.subject);
   const action = `<a class="button" href="${email}">${escape(entry.action)}${arrow}</a>`;
-  const target = live ?? routes[related[0]][lang];
-  const example = live ? (sk ? "Otvoriť " : "Visit ") + client : (sk ? "Ako vznikol " : "Explore ") + details[related[0]][lang].label;
+  const target = live ?? routes[exampleKey][lang];
+  const example = live ? (sk ? "Otvoriť " : "Visit ") + client
+    : (sk ? "Prípadová štúdia · " : "Case study · ") + details[exampleKey][lang].label;
+  const heading = escape(entry.heading).replace(/e-shop/gi, '<span class="guide-word">$&</span>');
+  const readMore = k => `<a class="guide-read" href="${routes[k][lang]}">${escape(details[k][lang].label)} ${arrow}</a>`;
+  const more = { shoptet: "comparison", shops: "comparison", sheruns: "comparison" }[key];
   const main = `<main id="main" class="guide section-pad" tabindex="-1">
     <article>
       <header class="guide-cover">
         <div>
           <a class="eyebrow guide-back" href="${home}#${section}"><span aria-hidden="true">←</span> ${sk ? "Portfólio" : "Portfolio"}</a>
-          <p class="eyebrow">${kind} · Oliver Libič · Bratislava</p>
-          <h1>${escape(entry.heading)}<span class="accent" aria-hidden="true">.</span></h1>
+          <p class="eyebrow">${kind} · ${profile ? "" : "Oliver Libič · "}Bratislava</p>
+          <h1>${heading}${entry.heading.endsWith("?") ? "" : '<span class="accent" aria-hidden="true">.</span>'}</h1>
           <p class="guide-lead">${escape(entry.intro)}</p>
           ${action}
+          ${more ? readMore(more) : ""}
         </div>
         <figure>
           <a href="${target}" ${live ? external : ""}>
@@ -56,11 +73,12 @@ export function detailLayout(template, key, lang) {
           </a>
         </figure>
       </header>
+      ${entry.table ? comparisonTable(entry.table, lang) : ""}
       <section class="guide-body">
         <h2>${escape(entry.section)}<span class="accent">.</span></h2>
-        <div>${entry.parts.map(([title, body], i)=>`<section class="guide-part">
+        <div>${entry.parts.map(([title, body, link], i)=>`<section class="guide-part">
           <span class="eyebrow" aria-hidden="true">0${i+1}</span>
-          <div><h3>${escape(title)}</h3><p>${escape(body)}</p></div>
+          <div><h3>${escape(title)}</h3><p>${escape(body)}</p>${link ? readMore(link) : ""}</div>
         </section>`).join("\n")}</div>
       </section>
       <section id="contact" class="guide-note">
@@ -71,7 +89,7 @@ export function detailLayout(template, key, lang) {
         <div>${action}<a href="${email}">${CONTACT_EMAIL}</a></div>
       </section>
       <div class="guide-byline">
-        <div><strong>Oliver Libič</strong><p>${sk ? "Webdizajnér a vývojár na voľnej nohe v Bratislave" : "Freelance web designer and developer based in Bratislava"}</p></div>
+        <div><strong>${profile ? "Oliver Libič" : `<a href="${routes.profile[lang]}" rel="author">Oliver Libič</a>`}</strong><p>${sk ? "Webdizajnér a vývojár na voľnej nohe v Bratislave" : "Freelance web designer and developer based in Bratislava"}</p></div>
         <a href="${linkedin}" ${external}>LinkedIn ${arrow}</a>
       </div>
     </article>
@@ -83,7 +101,7 @@ export function detailLayout(template, key, lang) {
     .replace("image/jpeg", "image/webp")
     .replace('property="og:image:width" content="1200"', 'property="og:image:width" content="' + width + '"')
     .replace('property="og:image:height" content="630"', 'property="og:image:height" content="' + height + '"')
-    .replace('property="og:type" content="website"', 'property="og:type" content="' + (study ? "article" : "website") + '"')
+    .replace('property="og:type" content="website"', 'property="og:type" content="' + (profile ? "profile" : study || comparison ? "article" : "website") + '"')
     .replace(/<main\b[^]*?<\/main>/, () => main)
     .replace(/(?:    <link rel="preload" as="image".*\n)+/, `    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-medium.woff2" crossorigin />
     <link rel="preload" as="image" href="/assets/work-liquid/liquid-aura-960.webp" fetchpriority="high" />

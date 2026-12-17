@@ -1,4 +1,4 @@
-import { details, studies } from "../content/details.mjs";
+import { details, studies, services as webServices } from "../content/details.mjs";
 import { linkedin } from "./details.mjs";
 import { routes } from "../content/routes.mjs";
 import { archive } from "../content/archive.mjs";
@@ -6,6 +6,8 @@ import { copy } from "../content/site-copy.mjs";
 import { CONTACT_EMAIL } from "../inquiry.js";
 
 export const productionOrigin = "https://oliverlibic.dev";
+// Public domain-verification token. IndexNow reads the same text from /<token>.txt.
+export const indexNowKey = "b44df15d1388415aabe6f17181cd62c5";
 const xml = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 
 const featured = [
@@ -74,11 +76,14 @@ export function structuredData(language, origin, text, page = "home") {
   const website = { "@id": `${origin}/#website` };
   const url = origin + routes[page][language];
   const sk = language === "sk";
+  const place = { "@type": "City", name: "Bratislava",
+    containedInPlace: { "@type": "Country", name: sk ? "Slovensko" : "Slovakia" } };
+  const profileURL = origin + routes.profile[language];
   const identity = [
-    { "@type": "Person", ...person, name: "Oliver Libič", url: origin + "/",
+    { "@type": "Person", ...person, name: "Oliver Libič", url: profileURL,
       jobTitle: sk ? "Webdizajnér a vývojár" : "Web designer and developer",
-      workLocation: { "@type": "City", name: "Bratislava",
-        containedInPlace: { "@type": "Country", name: sk ? "Slovensko" : "Slovakia" } },
+      workLocation: place, description: details.profile[language].intro,
+      knowsAbout: webServices.map(key => details[key][language].label),
       email: CONTACT_EMAIL, sameAs: [linkedin, "https://www.instagram.com/oliver_libic_"] },
     { "@type": "WebSite", ...website, name: "Oliver Libič",
       url: origin + "/", inLanguage: ["sk", "en"], author: person, publisher: person },
@@ -87,21 +92,33 @@ export function structuredData(language, origin, text, page = "home") {
     const definition = details[page];
     const entry = definition[language];
     const study = studies.includes(page);
-    const target = { "@id": url + (study ? "#article" : "#service") };
+    const profile = page === "profile";
+    const article = study || page === "comparison";
+    const target = profile ? person : { "@id": url + (article ? "#article" : "#service") };
     const image = imageUrl(origin, definition.image);
     const breadcrumb = { "@id": url + "#breadcrumb" };
+    const related = new Set(definition.related);
+    if (profile) related.add("marathon");
+    for (const [, , link] of entry.parts) if (link) related.add(link);
+    const entity = profile ? [] : [{
+      ...target, url, image, name: entry.heading, description: entry.intro,
+      ...(article ? {
+        "@type": "Article", headline: entry.heading, author: person, inLanguage: language,
+        mainEntityOfPage: { "@id": url + "#page" },
+        about: study ? { "@type": "WebSite", name: definition.client, url: definition.live }
+          : ["shoptet", "shops"].map(k => ({ "@type": "Service", "@id": origin + routes[k][language] + "#service",
+            name: details[k][language].heading, provider: person })),
+      } : { "@type": "Service", serviceType: entry.heading, provider: person, areaServed: place }),
+    }];
     return {
       "@context": "https://schema.org",
       "@graph": [
         ...identity,
-        { "@type": "WebPage", "@id": url + "#page", url, inLanguage: language,
+        { "@type": profile ? "ProfilePage" : "WebPage", "@id": url + "#page", url, inLanguage: language,
           name: entry.title, description: entry.description, isPartOf: website, image,
           mainEntity: target, author: person, breadcrumb,
-          relatedLink: definition.related.map(k => origin + routes[k][language]) },
-        { ...target, url, image, name: entry.heading, description: entry.intro,
-          ...(study ? { "@type": "Article", headline: entry.heading, author: person, inLanguage: language,
-            mainEntityOfPage: { "@id": url + "#page" }, about: { "@type": "WebSite", name: definition.client, url: definition.live } }
-          : { "@type": "Service", serviceType: entry.heading, provider: person }) },
+          relatedLink: [...related].map(k => origin + routes[k][language]) },
+        ...entity,
         { "@type": "BreadcrumbList", ...breadcrumb, itemListElement: [
           { "@type": "ListItem", position: 1, name: sk ? "Portfólio" : "Portfolio", item: origin + routes.home[language] },
           { "@type": "ListItem", position: 2, name: entry.heading, item: url },

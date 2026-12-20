@@ -21,6 +21,8 @@ const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 root.classList.add("js");
 root.classList.toggle("motion-ready", !motionDisabled());
 root.dataset.motion = motionDisabled() ? "off" : "on";
+// Keep the initial hero visible until the first layout observation.
+root.style.setProperty("--work-arrival", motionDisabled() ? "1" : "0");
 // Keep native, shareable language URLs and the section the visitor is reading.
 for (const id of ["archive", "automation"]) {
   if (window.location.hash === `#${id}`) document.getElementById(id).open = true;
@@ -105,6 +107,7 @@ let frame = 0,
   lastTime = 0;
 let workStart = 0, servicesStart = 0, servicesHeight = 0, contactStart = 0;
 let processStart = 0, processHeight = 0;
+let pageLength = 0;
 let liquidEffect, servicesEffect, contactEffect;
 const nav = [...document.querySelectorAll('.desktop-nav a[href^="#"]')];
 function measure() {
@@ -117,6 +120,7 @@ function measure() {
   processStart = processRoadmap.getBoundingClientRect().top + window.scrollY;
   processHeight = processRoadmap.offsetHeight;
   contactStart = contact.getBoundingClientRect().top + window.scrollY;
+  pageLength = root.scrollHeight - window.innerHeight;
   update();
 }
 function render(now) {
@@ -155,27 +159,29 @@ function schedule() {
   if (!frame) frame = requestAnimationFrame(render);
 }
 function update() {
+  if (!sectionHeight) return;
+  const y = window.scrollY;
+  const height = window.innerHeight;
+  // Use section positions from the last layout. Reading them again after a
+  // progress or class change forces a synchronous layout on every scroll.
   target = motionDisabled()
     ? 0
-    : scrollProgress(window.scrollY, start, sectionHeight, viewportHeight);
-  arrivalTarget = motionDisabled() ? 1 : workArrival(window.scrollY, workStart, Math.min(window.innerHeight, viewportHeight));
-  servicesTarget = motionDisabled() ? 0 : scrollProgress(window.scrollY, servicesStart - window.innerHeight, servicesHeight + window.innerHeight * 2, window.innerHeight);
-  processTarget = motionDisabled() ? 1 : clamp((window.scrollY + window.innerHeight * .55 - processStart) / Math.max(1, processHeight));
-  contactTarget = motionDisabled() ? 1 : workArrival(window.scrollY, contactStart, Math.min(window.innerHeight, viewportHeight));
-  header.classList.toggle("is-scrolled", window.scrollY > 80);
-  const length = root.scrollHeight - window.innerHeight;
+    : scrollProgress(y, start, sectionHeight, viewportHeight);
+  arrivalTarget = motionDisabled() ? 1 : workArrival(y, workStart, Math.min(height, viewportHeight));
+  servicesTarget = motionDisabled() ? 0 : scrollProgress(y, servicesStart - height, servicesHeight + height * 2, height);
+  processTarget = motionDisabled() ? 1 : clamp((y + height * .55 - processStart) / Math.max(1, processHeight));
+  contactTarget = motionDisabled() ? 1 : workArrival(y, contactStart, Math.min(height, viewportHeight));
+  header.classList.toggle("is-scrolled", y > 80);
   root.style.setProperty(
     "--page-progress",
-    length > 0 ? clamp(window.scrollY / length).toFixed(5) : "0",
+    pageLength > 0 ? clamp(y / pageLength).toFixed(5) : "0",
   );
   let active = "";
+  if (y + 190 >= workStart) active = "#work";
+  if (y + 190 >= servicesStart) active = "#services";
+  if (y + 190 >= contactStart || y >= pageLength - 3) active = "#contact";
   nav.forEach((link) => {
-    if (document.querySelector(link.hash).getBoundingClientRect().top <= 190)
-      active = link.hash;
-  });
-  if (window.scrollY + window.innerHeight >= root.scrollHeight - 3)
-    active = "#contact";
-  nav.forEach((link) => {
+    if (link.hasAttribute("aria-current") === (link.hash === active)) return;
     if (link.hash === active) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   });
@@ -202,16 +208,16 @@ reduced.addEventListener("change", () => {
 });
 window.addEventListener("scroll", update, { passive: true });
 window.addEventListener("resize", measure, { passive: true });
-new ResizeObserver(measure).observe(hero);
-// Archive and automation expansion move the services without resizing the hero.
+// The initial notification runs after layout, and covers font swaps, archive,
+// FAQ and automation expansion without separate synchronous measurements.
 const contentResize = new ResizeObserver(measure);
+contentResize.observe(hero);
+contentResize.observe(document.body);
 contentResize.observe(work);
 contentResize.observe(services);
 contentResize.observe(processSection);
 contentResize.observe(document.querySelector("#faq"));
 contentResize.observe(contact);
-document.fonts.ready.then(measure);
-measure();
 
 // The page shares one material and pause preference, loaded near each section.
 const effects = [];

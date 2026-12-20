@@ -209,7 +209,8 @@ test("every image candidate and font is publishable, while QA/source files stay 
   }
   const imagePaths = [...html.matchAll(/(?:src="|(?:srcset|imagesrcset)="|, )(\/assets\/[^\s",]+)/g)].map(match => match[1].slice(1));
   const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
-  const fontPaths = [...css.matchAll(/url\("(assets\/fonts\/[^\"]+)"\)/g)].map(match => match[1]);
+  const fontPaths = [...css.matchAll(/url\("\/(assets\/fonts\/[^\"]+)"\)/g)].map(match => match[1]);
+  assert.equal(fontPaths.length, 3);
   for (const path of [...imagePaths, ...fontPaths]) {
     assert.ok(publicFiles.has(path), `Unpublished asset: ${path}`);
     await access(new URL("../" + path, import.meta.url));

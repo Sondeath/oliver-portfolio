@@ -24,7 +24,15 @@ const mime = {
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
 };
-const allowed = new Set(files.filter(file => file !== "_redirects"));
+const allowed = new Set(files.filter(file => file !== "_redirects" && file !== "_headers"));
+// Mirror the global Cloudflare static asset rule for local security and motion QA.
+async function staticHeaders() {
+  const policy = await readFile(resolve(output, "_headers"), "utf8");
+  return Object.fromEntries(policy.trim().split("\n").slice(1).map(line => {
+    const colon = line.indexOf(":");
+    return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
+  }));
+}
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://" + req.headers.host);
@@ -84,7 +92,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       "Content-Type": mime[extname(name)] || "application/octet-stream",
       "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
+      ...await staticHeaders(),
     });
     res.end(req.method === "HEAD" ? undefined : body);
   } catch {

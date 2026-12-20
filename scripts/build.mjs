@@ -8,6 +8,8 @@ import {
 } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { build as bundle, transform } from "esbuild";
 import { renderPage } from "./render-page.mjs";
 import { productionOrigin, crawlerFiles, indexNowKey } from "./seo.mjs";
 import { routes, retiredPageRedirects } from "../content/routes.mjs";
@@ -48,11 +50,6 @@ const styleFiles = [
   "brand.css",
 ];
 const sourceFiles = [
-  "menu.js",
-  "guide.css",
-  "app.js",
-  "motion.js",
-  "liquid-aura.js",
   "favicon.ico",
   "favicon.svg",
   "assets/brand/main-logo-384.webp",
@@ -64,6 +61,8 @@ const sourceFiles = [
   "assets/fonts/OFL.txt",
   "assets/hero-purple/monitor.webp",
   "assets/hero-purple/shirt.webp",
+  "assets/hero-purple/monitor-640.webp",
+  "assets/hero-purple/shirt-704.webp",
   ...["monitor", "shirt"].flatMap(name => [480, 800].map(width => `assets/hero-purple/${name}-${width}.webp`)),
   "assets/hero-purple/social-preview.jpg",
   ...(await readdir(resolve(root, "assets/projects/live")))
@@ -72,6 +71,7 @@ const sourceFiles = [
   "assets/work-liquid/liquid-aura-960.webp",
   "assets/work-liquid/liquid-aura.webp",
   "assets/work-liquid/odtlacok-o-640.webp",
+  "assets/work-liquid/odtlacok-o-704.webp",
   "assets/work-liquid/odtlacok-o-800.webp",
   "assets/work-liquid/odtlacok-o-1254.webp",
   ...(await readdir(resolve(root, "assets/icons")))
@@ -79,8 +79,64 @@ const sourceFiles = [
     .map((name) => "assets/icons/" + name),
 ];
 const pages = Object.entries(routes).flatMap(([page, paths]) => Object.entries(paths).map(([lang, path]) => ({ page, lang, file: path.slice(1) + "index.html" })));
-export const files = [...sourceFiles, ...pages.map(item => item.file), "site.css", "robots.txt", "sitemap.xml", "llms.txt", "_redirects",
+export const files = [...sourceFiles, ...pages.map(item => item.file), "site.css", "guide.css", "robots.txt", "sitemap.xml", "llms.txt", "_redirects", "_headers",
   ...(publicationOrigin() === productionOrigin ? [indexNowKey + ".txt"] : [])];
+
+const source = file => readFile(resolve(root, file), "utf8");
+
+async function minifyStyles(files) {
+  const styles = await Promise.all(files.map(source));
+  // Keep the original selectors, rule order and animation calculations intact.
+  const result = await transform(styles.join("\n"), {
+    loader: "css", minifyWhitespace: true, charset: "utf8",
+  });
+  return result.code.trim();
+}
+
+async function moduleCode(entry) {
+  const result = await bundle({
+    entryPoints: [resolve(root, entry)], format: "esm", bundle: true,
+    minify: true, write: false, charset: "utf8",
+  });
+  return result.outputFiles[0].text.trim();
+}
+
+// Hash exactly what is written to the HTML. Never enable arbitrary inline code.
+const hash = text => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
+function securityHeaders(css, app, menu) {
+  return {
+    "Content-Security-Policy": [
+      "default-src 'self'", "base-uri 'none'", "object-src 'none'",
+      "frame-ancestors 'none'", "form-action 'none'",
+      "script-src " + hash(app) + " " + hash(menu),
+      "style-src 'self' " + hash(css),
+      "require-trusted-types-for 'script'", "trusted-types 'none'",
+    ].join("; "),
+    "Strict-Transport-Security": "max-age=86400",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+  };
+}
+
+export async function buildAssets() {
+  const [css, guide, app, menu] = await Promise.all([
+    minifyStyles(styleFiles), minifyStyles(["guide.css"]),
+    moduleCode("app.js"), moduleCode("menu.js"),
+  ]);
+  return { css, guide, app, menu, headers: securityHeaders(css, app, menu) };
+}
+
+export function optimizePage(html, page, assets) {
+  // Home uses all sections on first scroll. Inline one small stylesheet to
+  // avoid a blocking round trip or a flash of unstyled content at deep links.
+  const home = page === "home";
+  if (home) html = html.replace('<link rel="stylesheet" href="/site.css" />', () => `<style>${assets.css}</style>`);
+  const entry = home ? "app" : "menu";
+  return html.replace(`<script src="/${entry}.js" type="module"></script>`,
+    () => `<script type="module">${assets[entry]}</script>`);
+}
+
 export async function build() {
   const origin = publicationOrigin();
   // Verify the resolved absolute deletion target; never carry removed assets forward.
@@ -96,15 +152,17 @@ export async function build() {
     await mkdir(dirname(destination), { recursive: true });
     await copyFile(resolve(root, file), destination);
   }
-  const template = await readFile(resolve(root, "index.html"), "utf8");
+  const template = await source("index.html");
+  const assets = await buildAssets();
+  await writeFile(resolve(output, "site.css"), assets.css);
+  await writeFile(resolve(output, "guide.css"), assets.guide);
+  const rules = Object.entries(assets.headers).map(([name,value]) => "  " + name + ": " + value);
+  await writeFile(resolve(output, "_headers"), "/*\n" + rules.join("\n") + "\n");
   for (const { page, lang, file } of pages) {
     const destination = resolve(output, file);
     await mkdir(dirname(destination), { recursive: true });
-    await writeFile(destination, renderPage(template, lang, origin, { page }));
+    await writeFile(destination, optimizePage(renderPage(template, lang, origin, { page }), page, assets));
   }
-  // Keep authoring files separate; preserve their cascade in one network request.
-  const styles = await Promise.all(styleFiles.map(file => readFile(resolve(root, file), "utf8")));
-  await writeFile(resolve(output, "site.css"), styles.join("\n"));
   await writeFile(resolve(output, "_redirects"), Object.entries(retiredPageRedirects)
     .map(([path, destination]) => `${path} ${destination} 301`).join("\n") + "\n");
   const { robots, sitemap, llms } = crawlerFiles(origin);

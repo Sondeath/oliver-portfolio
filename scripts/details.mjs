@@ -120,8 +120,7 @@ export function detailLayout(template, key, lang) {
   return template
     .replace('property="og:type" content="website"', 'property="og:type" content="' + (profile ? "profile" : comparison ? "article" : "website") + '"')
     .replace(/<main\b[^]*?<\/main>/, () => main)
-    .replace(/(?:    <link rel="preload" as="image".*\n)+/, `    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-medium.woff2" crossorigin />
-    <link rel="preload" as="image" href="/assets/work-liquid/liquid-aura-960.webp" fetchpriority="high" />
+    .replace(/(?:    <link rel="preload" as="image".*\n)+/, `    <link rel="preload" as="image" href="/assets/work-liquid/liquid-aura-960.webp" fetchpriority="high" />
 `)
     .replace('<script src="/app.js"', '<link rel="stylesheet" href="/guide.css" />\n    <script src="/menu.js"')
     .replace("<body>", '<body class="guide-page" id="top">')

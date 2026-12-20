@@ -7,8 +7,9 @@ project archive, a concise service section and email contact.
 
 ## Preview and checks
 
-Requires Node 22 or newer. There are no npm dependencies.
+Requires Node 22 or newer. The only build tool is esbuild, pinned in the lockfile.
 
+    npm ci
     npm run build
     npm test
     node scripts/dev.mjs --host 127.0.0.1 --port 8790
@@ -37,8 +38,8 @@ limited to devices with a fine mouse pointer. Animation work stops when settled.
 
 The approved work exhibition uses separate transparent WebP artwork in
 assets/work-liquid. liquid-aura.js gently displaces that texture with WebGL;
-actual project screenshots, headings and links remain stable HTML. The module
-loads when the work scene approaches the viewport, pauses offscreen and when
+actual project screenshots, headings and links remain stable HTML. The renderer
+initializes when the work scene approaches the viewport, pauses offscreen and when
 the document is hidden, and provides a native pause/resume button. It respects
 the system reduced-motion preference and ?motion=off, and retains a static
 image when WebGL is unavailable. Tablet and mobile layouts stack the projects.
@@ -84,6 +85,24 @@ SHEruns Shop and the AZB preview. The archive is rendered at build time from
 Inter and Anton are self-hosted Google Fonts under their included SIL OFL
 licenses. Existing licensed Lucide SVG icons are reused. Design exploration,
 prompts, source PNG files and QA reports are excluded from publication.
+
+The 640px monitor and 704px shirt are WebP exports from the original hero PNGs
+using Sharp 0.34.5, Lanczos3 resize, quality 89, alphaQuality 100, effort 6 and
+smartSubsample. The 704px stamp uses the original odtlacok-o.webp at quality 83
+and alphaQuality 85. Keep each hero image's candidates and sizes in sync across
+the preload, hero and services. The four backgrounds use the same responsive
+source. WebGL uploads the selected image directly.
+
+## Static response headers
+
+The production build inlines minified CSS on both home pages and bundles the
+module for each page type. Article pages share site.css and guide.css. The CSP
+in dist/_headers authorizes the exact generated inline text by SHA-256. Deploy
+HTML and headers together. Avoid post-build HTML rewriting or script injection.
+The local server mirrors the static rule. The optional JSON API is separate.
+
+HSTS starts with a one-day lifetime on the requested host only. It does not
+enroll subdomains or request browser preload. Framing is disabled.
 
 ## Service and project pages
 

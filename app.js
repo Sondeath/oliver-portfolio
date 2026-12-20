@@ -1,4 +1,5 @@
 import "./menu.js";
+import { createLiquidAura } from "./liquid-aura.js";
 import { clamp, scrollProgress, approach, workArrival } from "./motion.js";
 
 const root = document.documentElement;
@@ -233,11 +234,11 @@ for (const config of [
   { scene: document.querySelector(".contact-flow"), fallback: ".contact-aura-fallback", kind: "contact" },
 ]) {
   const { scene: liquidScene } = config;
-  const loader = new IntersectionObserver((entries) => {
+  const loader = new IntersectionObserver(async (entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     loader.disconnect();
-    import("./liquid-aura.js").then(({ createLiquidAura }) => {
-      const effect = createLiquidAura(liquidScene.querySelector("canvas"), liquidScene.querySelector(config.fallback), { disabled: forcedStill });
+    try {
+      const effect = await createLiquidAura(liquidScene.querySelector("canvas"), liquidScene.querySelector(config.fallback), { disabled: forcedStill });
       effects.push(effect);
       if (config.kind === "work") liquidEffect = effect;
       else if (config.kind === "services") servicesEffect = effect;
@@ -247,7 +248,10 @@ for (const config of [
       liquidScene.addEventListener("liquidstatechange", syncMotionControl);
       syncMotionControl();
       window.addEventListener("pagehide", (event) => { if (!event.persisted) effect.destroy(); });
-    }).catch(syncMotionControl);
+    } catch (error) {
+      console.warn("Liquid background unavailable", error);
+      syncMotionControl();
+    }
   }, { rootMargin: "400px" });
   loader.observe(liquidScene);
 }

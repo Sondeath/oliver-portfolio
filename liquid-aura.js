@@ -1,10 +1,18 @@
 /** Animate the supplied raster artwork only. No libraries or network services. */
-export function createLiquidAura(canvas, fallback, { disabled = false, pixelBudget = 3_000_000 } = {}) {
+export async function createLiquidAura(canvas, fallback, { disabled = false, pixelBudget = 3_000_000 } = {}) {
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const section = canvas.parentElement;
+  // The observer starts us before entry. Let the browser paint the hero first
+  // while keeping the existing artwork visible until the first GPU frame.
+  if (section.getBoundingClientRect().top > innerHeight && window.requestIdleCallback) {
+    await new Promise(resolve => requestIdleCallback(resolve, { timeout: 150 }));
+  }
   let gl;
   try { gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }); } catch {}
-  if (!gl) return { supported: false, setPlaying() {}, setScrollProgress() {}, destroy() {} };
+  if (!gl) {
+    canvas.dataset.renderer = "static-fallback";
+    return { supported: false, setPlaying() {}, setScrollProgress() {}, destroy() {} };
+  }
 
   const precision = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision > 0 ? 'highp' : 'mediump';
   const viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
@@ -37,15 +45,22 @@ export function createLiquidAura(canvas, fallback, { disabled = false, pixelBudg
   function compile(type, source) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source); gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      gl.deleteShader(shader); throw new Error('Liquid shader unavailable');
-    }
     return shader;
   }
   let program, vs, fs, buffer, texture;
   try {
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
     vs = compile(gl.VERTEX_SHADER, vertex); fs = compile(gl.FRAGMENT_SHADER, fragment);
     program = gl.createProgram(); gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
+    // Querying compile status per shader forces a synchronous GPU round-trip.
+    // Submit both shaders together and only check the linked program when ready.
+    gl.flush();
+    // Bound the poll on drivers that never signal asynchronous completion.
+    for (let frame = 0; frame < 6; frame++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      if (gl.isContextLost()) throw new Error('Liquid context lost');
+      if (!parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) break;
+    }
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Liquid shader unavailable');
     gl.useProgram(program);
     buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -57,7 +72,9 @@ export function createLiquidAura(canvas, fallback, { disabled = false, pixelBudg
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  } catch {
+  } catch (error) {
+    console.warn("WebGL initialization unavailable", error);
+    canvas.dataset.renderer = "static-fallback";
     if (texture) gl.deleteTexture(texture);
     if (buffer) gl.deleteBuffer(buffer);
     if (program) gl.deleteProgram(program);
@@ -73,8 +90,10 @@ export function createLiquidAura(canvas, fallback, { disabled = false, pixelBudg
   function size() {
     const rect = canvas.getBoundingClientRect();
     const ratio = Math.min(devicePixelRatio || 1, 2, 2048 / Math.max(rect.width, 1), maxSize / Math.max(rect.width, rect.height, 1), Math.sqrt(pixelBudget / Math.max(1, rect.width * rect.height)));
-    canvas.width = Math.max(1, Math.round(rect.width * ratio));
-    canvas.height = Math.max(1, Math.round(rect.height * ratio));
+    const width = Math.max(1, Math.round(rect.width * ratio));
+    const height = Math.max(1, Math.round(rect.height * ratio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
     gl.viewport(0, 0, canvas.width, canvas.height);
     const areaAspect = rect.width / Math.max(rect.height, 1);
     gl.uniform2f(uniforms.cover, Math.min(1, areaAspect / assetAspect), Math.min(1, assetAspect / areaAspect));
@@ -128,21 +147,27 @@ export function createLiquidAura(canvas, fallback, { disabled = false, pixelBudg
   section.addEventListener('pointermove', pointer); section.addEventListener('pointerleave', resetPointer);
   document.addEventListener('visibilitychange', sync); media.addEventListener('change', preference);
   canvas.addEventListener('webglcontextlost', lost);
-  const asset = new Image();
-  asset.onload = () => {
-    if (disposed) return;
+  // Reuse the browser's responsive choice, including after a rotation. Starting
+  // a second Image before currentSrc is available can fetch the full-size file.
+  function uploadTexture() {
+    if (disposed || gl.isContextLost()) return;
     try {
       gl.bindTexture(gl.TEXTURE_2D, texture);
       // Remove hidden RGB before LINEAR filtering, preventing blue fringes on iOS.
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, asset);
-      assetAspect = asset.naturalWidth / asset.naturalHeight;
-      ready = true; canvas.hidden = false; fallback.hidden = true;
-      canvas.dataset.renderer = 'webgl-texture'; size(); sync();
-    } catch { canvas.dataset.renderer = 'static-fallback'; section.dispatchEvent(new Event('liquidstatechange')); }
-  };
-  asset.onerror = () => { canvas.dataset.renderer = 'static-fallback'; section.dispatchEvent(new Event('liquidstatechange')); };
-  asset.src = fallback.currentSrc || fallback.src;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fallback);
+      assetAspect = fallback.naturalWidth / fallback.naturalHeight;
+      canvas.hidden = false; fallback.hidden = true;
+      canvas.dataset.renderer = 'webgl-texture'; size(); ready = true; sync();
+    } catch {
+      ready = false; canvas.hidden = true; fallback.hidden = false;
+      canvas.dataset.renderer = 'static-fallback';
+      section.dispatchEvent(new Event('liquidstatechange'));
+    }
+  }
+  fallback.addEventListener('load', uploadTexture);
+  fallback.loading = 'eager';
+  if (fallback.complete && fallback.naturalWidth) uploadTexture();
   return {
     supported: true,
     get playing() { return playing; },
@@ -155,6 +180,7 @@ export function createLiquidAura(canvas, fallback, { disabled = false, pixelBudg
     setPlaying(value) { userPaused = !value; playing = Boolean(value) && !media.matches && !disabled; sync(); },
     destroy() {
       disposed = true; cancelAnimationFrame(raf); observer.disconnect(); resize.disconnect();
+      fallback.removeEventListener('load', uploadTexture);
       section.removeEventListener('pointermove', pointer); section.removeEventListener('pointerleave', resetPointer);
       document.removeEventListener('visibilitychange', sync); media.removeEventListener('change', preference);
       canvas.removeEventListener('webglcontextlost', lost);

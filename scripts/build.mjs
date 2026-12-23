@@ -13,6 +13,7 @@ import { build as bundle, transform } from "esbuild";
 import { renderPage } from "./render-page.mjs";
 import { productionOrigin, crawlerFiles, indexNowKey } from "./seo.mjs";
 import { routes, retiredPageRedirects } from "../content/routes.mjs";
+import { consultantPreviewEnabled, consultantFiles, applyConsultantPreview } from "./consultant-preview.mjs";
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const output = resolve(root, "dist");
 const branchPreviewOrigin =
@@ -38,6 +39,7 @@ export function publicationOrigin(env = process.env) {
     );
   return url.origin;
 }
+const localConsultantPreview = consultantPreviewEnabled(publicationOrigin());
 // Explicit publication list: reviews, source code, prompts and secrets stay private.
 const styleFiles = [
   "styles.css",
@@ -48,6 +50,7 @@ const styleFiles = [
   "contact.css",
   "locale.css",
   "brand.css",
+  ...(localConsultantPreview ? ["prototype/ai-consultant/portfolio-preview.css"] : []),
 ];
 const sourceFiles = [
   "favicon.ico",
@@ -80,7 +83,8 @@ const sourceFiles = [
 ];
 const pages = Object.entries(routes).flatMap(([page, paths]) => Object.entries(paths).map(([lang, path]) => ({ page, lang, file: path.slice(1) + "index.html" })));
 export const files = [...sourceFiles, ...pages.map(item => item.file), "site.css", "guide.css", "robots.txt", "sitemap.xml", "llms.txt", "_redirects", "_headers",
-  ...(publicationOrigin() === productionOrigin ? [indexNowKey + ".txt"] : [])];
+  ...(publicationOrigin() === productionOrigin ? [indexNowKey + ".txt"] : []),
+  ...(localConsultantPreview ? consultantFiles.map(file => "consultant/" + file) : [])];
 
 const source = file => readFile(resolve(root, file), "utf8");
 
@@ -152,6 +156,16 @@ export async function build() {
     await mkdir(dirname(destination), { recursive: true });
     await copyFile(resolve(root, file), destination);
   }
+  if (localConsultantPreview) {
+    for (const file of consultantFiles) {
+      const dest = resolve(output, "consultant", file);
+      if (!dest.startsWith(resolve(output, "consultant") + "/")) throw new Error("Unsafe preview path");
+      await mkdir(dirname(dest), { recursive: true });
+      const sourceFile = resolve(root, "prototype/ai-consultant/public", file);
+      if (file === "index.html") await writeFile(dest, (await readFile(sourceFile, "utf8")).replace("<body>", '<body data-integrated-preview="1">'));
+      else await copyFile(sourceFile, dest);
+    }
+  }
   const template = await source("index.html");
   const assets = await buildAssets();
   await writeFile(resolve(output, "site.css"), assets.css);
@@ -161,7 +175,8 @@ export async function build() {
   for (const { page, lang, file } of pages) {
     const destination = resolve(output, file);
     await mkdir(dirname(destination), { recursive: true });
-    await writeFile(destination, optimizePage(renderPage(template, lang, origin, { page }), page, assets));
+    const rendered = renderPage(template, lang, origin, { page });
+    await writeFile(destination, optimizePage(localConsultantPreview ? applyConsultantPreview(rendered, lang, page) : rendered, page, assets));
   }
   await writeFile(resolve(output, "_redirects"), Object.entries(retiredPageRedirects)
     .map(([path, destination]) => `${path} ${destination} 301`).join("\n") + "\n");

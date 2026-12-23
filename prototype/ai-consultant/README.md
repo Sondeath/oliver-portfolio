@@ -27,3 +27,13 @@ Pricing sources: https://developers.cloudflare.com/workers-ai/platform/pricing/ 
 Email: https://resend.com/pricing (verify Free account and sender before enablement).
 
 Optional browser smoke: with Playwright available and local server running as above, `node prototype/ai-consultant/ui-smoke.cjs` exercises desktop SK and mobile EN, URL validation, completion, demo lead simulation, browser errors and overflow. Supply `CHROMIUM_PATH` if testing against an existing Chromium. Independent cloud verification used headless Chromium and also opened the standalone exported HTML. Prototype worker tests exercise quota, provider failure, consent, and fixed recipient with mock providers only.
+
+## Integrated local portfolio preview
+
+The approved original logo asset and compact wordmark are reused by the consultant. The preview-only integration replaces prominent generic mail CTAs across homepage and detail pages with the AI consultant, adds a ribbon after projects, and reduces the oversized contact section to a compact invitation with a discreet direct-email fallback. Merch and automation's dedicated email routes still work. SK/EN links preserve visitor language.
+
+```sh
+CONSULTANT_PREVIEW=1 SITE_ORIGIN=http://127.0.0.1:8790 node scripts/dev.mjs --port 8790
+```
+
+Open http://127.0.0.1:8790/ (or `/en/`). The preview flag rejects every non-loopback origin; ordinary builds, including automated branch builds, retain the original pages and never publish the consultant assets. `node --test prototype/ai-consultant/integration.test.mjs` verifies the gate and CTA mapping. The independent integrated browser check exercised actual CTA links, SK desktop and EN mobile, brand image load and the entry flow. No live AI/account configuration yet.

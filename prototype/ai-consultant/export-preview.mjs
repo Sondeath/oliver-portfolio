@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const dir = resolve(dirname(fileURLToPath(import.meta.url)), "public");
 const read = (p) => readFile(resolve(dir, p), "utf8");
-let html = await read("index.html");
+let html = (await read("index.html")).replace(/ srcset="[^"]+"/g, "");
 let css = await read("consultant.css");
 for (const font of [
   "anton-regular.woff2",
@@ -12,6 +12,14 @@ for (const font of [
 ]) {
   const b = (await readFile(resolve(dir, "fonts", font))).toString("base64");
   css = css.replace(`./fonts/${font}`, `data:font/woff2;base64,${b}`);
+}
+for (const asset of [
+  "main-logo-384.webp",
+  "main-logo-768.webp",
+  "odtlacok-o-640.webp",
+]) {
+  const b = (await readFile(resolve(dir, "brand", asset))).toString("base64");
+  html = html.replaceAll(`./brand/${asset}`, `data:image/webp;base64,${b}`);
 }
 const js = await read("consultant.js");
 html = html

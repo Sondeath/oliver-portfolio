@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve, extname } from "node:path";
 import worker from "../worker.js";
 import { build, output, files } from "./build.mjs";
+import { consultantPreviewSecurityHeaders } from "./consultant-preview.mjs";
 import { routes, retiredPageRedirects } from "../content/routes.mjs";
 await build();
 const arg = (name) => {
@@ -92,7 +93,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       "Content-Type": mime[extname(name)] || "application/octet-stream",
       "Cache-Control": "no-store",
-      ...await staticHeaders(),
+      ...(name.startsWith("consultant/") && process.env.CONSULTANT_PREVIEW === "1" ? consultantPreviewSecurityHeaders : await staticHeaders()),
     });
     res.end(req.method === "HEAD" ? undefined : body);
   } catch {

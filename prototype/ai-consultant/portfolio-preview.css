@@ -1,0 +1,105 @@
+/* Only included in the expressly enabled local portfolio preview build. */
+.consultant-ribbon {
+  position: relative;
+  z-index: 2;
+  padding-top: 32px;
+  padding-bottom: 38px;
+}
+.consultant-ribbon-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: clamp(20px, 4vw, 48px);
+  border: 1px solid #554169;
+  border-radius: 12px;
+  background: linear-gradient(125deg, #251737 0%, #15111d 70%);
+}
+.consultant-ribbon .eyebrow {
+  font-size: 11px;
+  color: #c3a1f9;
+  letter-spacing: 0.15em;
+  margin-bottom: 10px;
+}
+.consultant-ribbon h2 {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.13;
+  font-size: clamp(28px, 4vw, 58px);
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+.consultant-ribbon-inner p:last-child {
+  max-width: 530px;
+  color: var(--muted);
+  margin-top: 12px;
+  font-size: 15px;
+}
+.consultant-primary {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.consultant-close {
+  max-width: 900px;
+  padding: 24px 0;
+}
+.consultant-close h2 {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(45px, 7vw, 100px);
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  max-width: 800px;
+}
+.consultant-close p {
+  max-width: 600px;
+  color: #bfb1d0;
+  font-size: clamp(15px, 1.4vw, 20px);
+  line-height: 1.6;
+  margin: 22px 0;
+}
+.consultant-close .button {
+  width: max-content;
+  max-width: 100%;
+}
+.contact-email.consultant-fallback {
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: #bfb1d0;
+  letter-spacing: normal;
+  gap: 7px;
+}
+.contact-email.consultant-fallback > .icon {
+  width: 14px;
+  height: 14px;
+}
+.consultant-menu {
+  margin-top: 24px;
+  align-self: flex-start;
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .consultant-ribbon-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .consultant-primary {
+    white-space: normal;
+  }
+  .consultant-close {
+    padding: 10px 0;
+  }
+  .consultant-close h2 {
+    font-size: clamp(40px, 11vw, 62px);
+  }
+  .consultant-close p {
+    margin: 18px 0;
+  }
+  .consultant-ribbon {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+}

@@ -205,7 +205,8 @@ const choices = {
     ["flex", "Flexibilný", "Flexible"],
   ],
 };
-let lang = "sk",
+let lang =
+    new URLSearchParams(location.search).get("lang") === "en" ? "en" : "sk",
   step = 0,
   config = { mode: "demo" },
   out = null,
@@ -246,6 +247,16 @@ function tr(root = document) {
   });
   $("#demo-badge").textContent = t(config.mode === "live" ? "live" : "demo");
   document.documentElement.lang = lang;
+  const portfolioLink = $("#portfolio-link");
+  if (portfolioLink && document.body.dataset.integratedPreview === "1") {
+    portfolioLink.href = lang === "en" ? "/en/" : "/";
+    portfolioLink.setAttribute(
+      "aria-label",
+      lang === "en"
+        ? "Back to Oliver Libič portfolio"
+        : "Späť na portfólio Olivera Libiča",
+    );
+  }
   $("#sk").setAttribute("aria-pressed", String(lang === "sk"));
   $("#en").setAttribute("aria-pressed", String(lang === "en"));
 }
@@ -315,7 +326,7 @@ function render() {
   screen.replaceChildren();
   $("#progress-label").textContent =
     step === 0 ? "00 / 04" : step <= 4 ? `0${step} / 04` : "04 / 04";
-  $(".progress span").style.width = `${Math.min(step, 4) * 25}%`;
+  $(".progress").dataset.step = String(Math.min(step, 4));
   if (step === 0) {
     const input = field(
       "url",

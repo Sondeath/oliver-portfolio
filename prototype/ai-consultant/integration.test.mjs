@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { renderPage } from "../../scripts/render-page.mjs";
+import {
+  consultantPreviewEnabled,
+  applyConsultantPreview,
+} from "../../scripts/consultant-preview.mjs";
+const template = await readFile(
+  new URL("../../index.html", import.meta.url),
+  "utf8",
+);
+const origin = "http://127.0.0.1:8790";
+test("gated preview never enabled by production or branch origin", () => {
+  assert.equal(consultantPreviewEnabled("https://oliverlibic.dev", {}), false);
+  assert.equal(
+    consultantPreviewEnabled("https://example.workers.dev", {}),
+    false,
+  );
+  assert.throws(() =>
+    consultantPreviewEnabled("https://oliverlibic.dev", {
+      CONSULTANT_PREVIEW: "1",
+    }),
+  );
+  assert.throws(() =>
+    consultantPreviewEnabled("https://example.workers.dev", {
+      CONSULTANT_PREVIEW: "1",
+    }),
+  );
+  assert.equal(
+    consultantPreviewEnabled(origin, { CONSULTANT_PREVIEW: "1" }),
+    true,
+  );
+});
+for (const lang of ["sk", "en"])
+  test(`preview ${lang} CTA links, no huge email invitation, discreet direct fallback`, () => {
+    const old = renderPage(template, lang, origin);
+    assert.ok(old.includes("contact-invitation"));
+    const html = applyConsultantPreview(old, lang);
+    assert.ok(html.includes("consultant-ribbon"));
+    assert.ok(html.includes("consultant-close"));
+    assert.ok(!html.includes('class="contact-invitation"'));
+    assert.ok(html.includes(`href="/consultant/?lang=${lang}"`));
+    assert.match(
+      html,
+      /class="contact-email consultant-fallback" href="mailto:/,
+    );
+    assert.match(html, /service-feature--merch[\s\S]{1,140}href="mailto:/);
+    assert.equal(
+      (html.match(new RegExp(`/consultant/\\?lang=${lang}`, "g")) || []).length,
+      7,
+    );
+    assert.ok(old.includes("contact-invitation"));
+  });

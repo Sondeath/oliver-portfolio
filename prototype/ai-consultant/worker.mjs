@@ -349,7 +349,7 @@ async function sandboxEvidence(raw, lang, network) {
 // credentials, cookies, fragments or follow redirects. No scripts/images fetched.
 export async function publicSiteEvidence(raw, lang, network = fetch) {
   const target = publicUrl(raw);
-  if (target.hostname === "ai.oliverlibic.dev") return null;
+  if (target.hostname === "oliverlibic.dev" || target.hostname.endsWith(".oliverlibic.dev")) return null;
   target.pathname = "/";
   const response = await network(target.href, {
     method: "GET", redirect: "manual", headers: { accept: "text/html" },

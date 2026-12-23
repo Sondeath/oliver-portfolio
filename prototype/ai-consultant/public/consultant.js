@@ -13,6 +13,7 @@ const copy = {
     direct: "Napíšte Oliverovi ↗",
     prototype: "Izolovaný prototyp · bez ostrého odosielania",
     liveFooter: "Bezplatná AI konzultácia · kontaktné údaje až na konci",
+    leadPrivacy: "Oliver Libič použije vaše meno, e-mail a zadanie na vybavenie dopytu. Po odoslaní sa uložia do oddelenej databázy Cloudflare v EÚ a doručia e-mailom Oliverovi. O prístup, opravu alebo vymazanie údajov môžete požiadať na libic.oliver@gmail.com.",
     dataNotice: "Nevkladajte dôverné ani osobné údaje do opisu projektu. Na vytvorenie konceptu používame zadané odpovede a verejný obsah webu. Kontakt odovzdáte Oliverovi až po potvrdení.",
     demo: "KONCEPT / DEMO",
     live: "AI KONZULTÁCIA",
@@ -98,6 +99,7 @@ const copy = {
     direct: "Contact Oliver ↗",
     prototype: "Isolated prototype · no real submissions",
     liveFooter: "Free AI consultation · contact details only at the end",
+    leadPrivacy: "Oliver Libič uses your name, email and brief to respond to your inquiry. After submission, they are stored in a separate Cloudflare EU database and sent to Oliver by email. You can request access, correction or deletion at libic.oliver@gmail.com.",
     dataNotice: "Do not enter confidential or personal data in the project description. Your answers and public website content are used to generate a concept. Your contact is sent to Oliver only after your confirmation.",
     demo: "CONCEPT / DEMO",
     live: "AI CONSULTATION",
@@ -545,6 +547,7 @@ function render() {
       name,
       email,
       el("label", { class: "agree" }, checked, t("consent")),
+      config.mode==="live" && !config.privateSandbox ? el("p",{class:"small",text:t("leadPrivacy")}) : null,
       config.mode === "live"
         ? el("div", { class: "challenge", id: "challenge" })
         : el("p", { class: "notice", text: t("leadDemo") }),

@@ -424,4 +424,5 @@ test("public review uses exactly one clean homepage HTTPS fetch; no redirects, s
   assert.equal(await publicSiteEvidence("https://example.org/","en",async ()=>new Response(null,{status:302,headers:{location:"https://127.0.0.1/"}})),null);
   await assert.rejects(publicSiteEvidence("https://127.0.0.1/","en",async()=>assert.fail("private literal must not fetch")));
   assert.equal(await publicSiteEvidence("https://ai.oliverlibic.dev/","en",async()=>assert.fail("self-loop must not fetch")),null);
+  assert.equal(await publicSiteEvidence("https://oliverlibic.dev/","en",async()=>assert.fail("same-zone must not fetch")),null);
 });

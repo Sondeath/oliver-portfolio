@@ -319,9 +319,41 @@ const recommendations = (data, lang) => {
     reviewed: false,
   };
 };
-async function analyze(input, lang, env) {
+// Sandbox only: fixed public roots, not arbitrary URLs. Do not follow redirects
+// or forward credentials, and do not load scripts or other resources.
+const SANDBOX_ROOTS = new Map([
+  ["https://example.com/", "https://example.com/"],
+  ["https://oliverlibic.dev/", "https://oliverlibic.dev/"],
+]);
+async function sandboxEvidence(raw, lang, network) {
+  const target = SANDBOX_ROOTS.get(publicUrl(raw).href);
+  if (!target) return null;
+  const response = await network(target, {
+    method: "GET",
+    redirect: "manual",
+    headers: { accept: "text/html" },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (
+    !response.ok ||
+    !(response.headers.get("content-type") || "").match(/^text\/html(?:;|$)/i)
+  )
+    return null;
+  return extractEvidence(await boundedBody(response, 131072), lang);
+}
+async function analyze(input, lang, env, network) {
   const rec = recommendations(input, lang);
-  if (input.url && env.PUBLIC_CRAWLER) {
+  if (input.url && env.SANDBOX_FIXED_REVIEW === "true") {
+    try {
+      const evidence = await sandboxEvidence(input.url, lang, network);
+      if (evidence) {
+        rec.findings = evidence;
+        rec.reviewed = true;
+      }
+    } catch {
+      /* fail closed */
+    }
+  } else if (input.url && env.PUBLIC_CRAWLER) {
     try {
       const u = publicUrl(input.url);
       const res = await env.PUBLIC_CRAWLER.fetch(
@@ -442,33 +474,46 @@ async function recordLead(payload, input, env, network) {
   if (result.meta?.changes !== 1)
     return json({ accepted: true, emailStatus: "pending" });
   if (
-    !env.RESEND_API_KEY ||
+    (!env.EMAIL && !env.RESEND_API_KEY) ||
     !isString(env.INQUIRY_FROM, 4, 190) ||
     !/^[^\r\n<>@\s]+@[^\r\n<>@\s]+\.[^\r\n<>@\s]+$/.test(env.INQUIRY_FROM)
   )
     return json({ accepted: true, emailStatus: "pending" });
   let emailStatus = "pending";
   try {
-    const m = {
-      from: env.INQUIRY_FROM,
-      to: [CONTACT_EMAIL],
-      reply_to: c.email.trim(),
-      subject: "Nový AI dopyt — " + input.type,
-      text: mailText(id, input, preview, c, payload.lang),
-    };
-    const r = await network("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + env.RESEND_API_KEY,
-        "content-type": "application/json",
-        "Idempotency-Key": id,
-      },
-      body: JSON.stringify(m),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (r.ok) {
-      const receipt = JSON.parse(await boundedBody(r, 15000));
-      if (isString(receipt.id, 1, 150)) emailStatus = "provider_accepted";
+    if (env.EMAIL) {
+      // Prefer the provider configured for this Worker. No cross-provider retry.
+      const receipt = await env.EMAIL.send({
+        from: env.INQUIRY_FROM,
+        to: CONTACT_EMAIL,
+        replyTo: c.email.trim(),
+        subject: "Nový AI dopyt — " + input.type,
+        text: mailText(id, input, preview, c, payload.lang),
+      });
+      if (isString(receipt?.messageId, 1, 200))
+        emailStatus = "provider_accepted";
+    } else {
+      const m = {
+        from: env.INQUIRY_FROM,
+        to: [CONTACT_EMAIL],
+        reply_to: c.email.trim(),
+        subject: "Nový AI dopyt — " + input.type,
+        text: mailText(id, input, preview, c, payload.lang),
+      };
+      const r = await network("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + env.RESEND_API_KEY,
+          "content-type": "application/json",
+          "Idempotency-Key": id,
+        },
+        body: JSON.stringify(m),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (r.ok) {
+        const receipt = JSON.parse(await boundedBody(r, 15000));
+        if (isString(receipt.id, 1, 150)) emailStatus = "provider_accepted";
+      }
     }
   } catch {
     /* keep saved lead and report delivery unconfirmed */
@@ -522,7 +567,7 @@ export async function handle(request, env, network = fetch) {
     if (path === "/api/analyze") {
       if (!(await analysisQuota(request, input, env)))
         return json({ error: "daily_limit" }, 429);
-      const result = await analyze(input, payload.lang, env);
+      const result = await analyze(input, payload.lang, env, network);
       return json(result, result.error ? 429 : 200);
     }
     return await recordLead(payload, input, env, network);

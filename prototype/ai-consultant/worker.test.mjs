@@ -317,3 +317,81 @@ test("sixth request from one IP is blocked even with different domains", async (
   assert.equal(r.status, 429);
   assert.equal(calls(), 5);
 });
+
+test("sandbox fixed review fetches only approved public roots, no redirects or credentials", async () => {
+  const [e, f] = env();
+  e.SANDBOX_FIXED_REVIEW = "true";
+  let visits = 0;
+  const network = async (url, opts) => {
+    if (url.includes("siteverify")) return f(url);
+    visits++;
+    assert.equal(url, "https://example.com/");
+    assert.equal(opts.redirect, "manual");
+    assert.deepEqual(opts.headers, { accept: "text/html" });
+    return new Response("<title>Example Domain</title><h1>Example</h1>", {
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+  };
+  let r = await handle(req("/api/analyze", payload), e, network);
+  assert.equal((await r.json()).reviewed, true);
+  for (const url of [
+    "https://example.com/secret",
+    "https://unapproved.example/",
+    "https://oliverlibic.dev/path",
+  ]) {
+    r = await handle(
+      req("/api/analyze", { ...payload, input: { ...input, url } }),
+      e,
+      network,
+    );
+    assert.equal((await r.json()).reviewed, false);
+  }
+  assert.equal(visits, 1);
+});
+
+test("sandbox review refuses redirect and false HTML", async () => {
+  const [e, f] = env();
+  e.SANDBOX_FIXED_REVIEW = "true";
+  for (const response of [
+    () =>
+      new Response("", {
+        status: 302,
+        headers: { location: "http://127.0.0.1/" },
+      }),
+    () =>
+      new Response("<title>Fake</title>", {
+        headers: { "content-type": "application/json" },
+      }),
+  ]) {
+    const r = await handle(req("/api/analyze", payload), e, (url) =>
+      url.includes("siteverify") ? f(url) : response(),
+    );
+    assert.equal((await r.json()).reviewed, false);
+  }
+});
+
+test("native email sends after insert to fixed recipient without fallback double send", async () => {
+  const [e, f, inserts] = env({ action: "lead" });
+  e.INQUIRY_FROM = "contact@example.com";
+  e.RESEND_API_KEY = "unused";
+  let emails = 0;
+  e.EMAIL = {
+    async send(msg) {
+      assert.ok(inserts.some(([q]) => q.includes("INSERT INTO leads")));
+      assert.equal(msg.to, "libic.oliver@gmail.com");
+      assert.equal(msg.replyTo, "demo@example.com");
+      emails++;
+      return { messageId: "native-test-receipt" };
+    },
+  };
+  const r = await handle(
+    req("/api/lead", {
+      ...payload,
+      contact: { name: "Test", email: "demo@example.com", consent: true },
+    }),
+    e,
+    f,
+  );
+  assert.equal((await r.json()).emailStatus, "provider_accepted");
+  assert.equal(emails, 1);
+});

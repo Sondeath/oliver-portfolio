@@ -1,0 +1,14 @@
+{
+  // Example only. Do not deploy from this branch. Confirm account is Workers Free,
+  // create a NEW isolated D1 database, review retention and Turnstile separately.
+  "name": "oliver-ai-consultant-prototype",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  "d1_databases": [{ "binding": "LEADS", "database_name": "oliver-ai-consultant-prototype", "database_id": "REPLACE_ONLY_AFTER_APPROVAL" }],
+  "vars": { "ENABLE_LIVE": "false" },
+  "observability": { "enabled": false }
+}

@@ -1,0 +1,319 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  handle,
+  publicUrl,
+  publicIPv4,
+  validateInput,
+  estimate,
+  extractEvidence,
+} from "./worker.mjs";
+const input = {
+  url: "https://example.com/",
+  type: "website",
+  goal: ["leads"],
+  features: ["portfolio"],
+  business: "Interior studio for homeowners",
+  languages: "en",
+  budget: "unknown",
+  deadline: "flex",
+};
+const req = (path, body, origin = "https://preview.example.com") =>
+  new Request("https://preview.example.com" + path, {
+    method: "POST",
+    headers: {
+      origin,
+      "content-type": "application/json",
+      "cf-connecting-ip": "203.0.113.42",
+    },
+    body: JSON.stringify(body),
+  });
+const payload = {
+  input,
+  lang: "en",
+  token: "test",
+  leadId: "c4862328-bbf8-4b6d-90a0-4b493734bad7",
+};
+const fakeAI = {
+  async run(model, args) {
+    assert.equal(model, "@cf/google/gemma-4-26b-a4b-it");
+    assert.ok(!args.messages[1].content.includes("secret@example.com"));
+    return {
+      response: JSON.stringify({
+        direction: "A clear business website with a contact CTA.",
+        hero: "Make room for new ideas.",
+        tagline: "Request a consultation.",
+      }),
+    };
+  },
+};
+function env({ action = "analyze", quota = true, crawler = null } = {}) {
+  const inserts = [];
+  let calls = 0;
+  return [
+    {
+      ENABLE_LIVE: "true",
+      TURNSTILE_SITE_KEY: "demo",
+      TURNSTILE_SECRET_KEY: "secret",
+      RATE_LIMIT_SECRET: "long-demo-secret-not-for-production-12345",
+      AI: {
+        run: async (...a) => {
+          calls++;
+          return fakeAI.run(...a);
+        },
+      },
+      LEADS: {
+        prepare(sql) {
+          return {
+            bind(...args) {
+              return {
+                async first() {
+                  return null;
+                },
+                async run() {
+                  inserts.push([sql, args]);
+                  return { meta: { changes: quota ? 1 : 0 } };
+                },
+              };
+            },
+          };
+        },
+      },
+      PUBLIC_CRAWLER: crawler,
+    },
+    async (url) => {
+      assert.match(url, /siteverify/);
+      return Response.json({
+        success: true,
+        action,
+        hostname: "preview.example.com",
+      });
+    },
+    inserts,
+    () => calls,
+  ];
+}
+test("demo endpoint and unconfigured operations fail closed", async () => {
+  const r = await handle(
+    new Request("https://preview.example.com/api/config"),
+    {},
+  );
+  assert.deepEqual(await r.json(), { mode: "demo" });
+  assert.equal((await handle(req("/api/analyze", payload), {})).status, 503);
+});
+test("public URL guards reject dangerous schemes, credentials, private literals, ports and names", () => {
+  for (const u of [
+    "http://example.com",
+    "https://user:pw@example.com",
+    "https://127.0.0.1",
+    "https://[::1]",
+    "https://test.internal",
+    "https://127.1",
+    "https://example.com:8443",
+    "https://localhost",
+    "https://thing.local",
+  ])
+    assert.throws(() => publicUrl(u), u);
+  assert.equal(
+    publicUrl("https://example.com/?token=secret#x").href,
+    "https://example.com/",
+  );
+  assert.equal(publicIPv4("8.8.8.8"), true);
+  for (const ip of [
+    "127.0.0.1",
+    "10.2.3.4",
+    "192.168.0.1",
+    "172.16.0.1",
+    "169.254.169.254",
+    "100.64.0.1",
+    "192.0.2.1",
+    "0.0.0.0",
+  ])
+    assert.equal(publicIPv4(ip), false, ip);
+});
+test("input enums strictly validated; customer budget has no effect on estimate", () => {
+  const v = validateInput(input);
+  assert.equal(v.url, input.url);
+  assert.equal(estimate(v), estimate({ ...v, budget: "8plus" }));
+  assert.throws(() => validateInput({ ...input, goal: ["not-allowed"] }));
+  assert.throws(() => validateInput({ ...input, business: "x" }));
+});
+test("same origin and verification required", async () => {
+  const [e, f] = env({ action: "lead" });
+  assert.equal(
+    (await handle(req("/api/analyze", payload, "https://other.example"), e, f))
+      .status,
+    403,
+  );
+  assert.equal((await handle(req("/api/analyze", payload), e, f)).status, 403);
+});
+test("AI uses structured data, no crawler no website claim; exact quota before model", async () => {
+  const [e, f, i, calls] = env();
+  const r = await handle(req("/api/analyze", payload), e, f);
+  assert.equal(r.status, 200);
+  const v = await r.json();
+  assert.equal(v.mode, "live");
+  assert.equal(v.reviewed, false);
+  assert.match(v.findings[0].evidence, /not verified/);
+  assert.equal(calls(), 1);
+  assert.equal(i[0][1][2], 5);
+  assert.equal(i[1][1][2], 5);
+  assert.equal(i[2][1][2], 30);
+  assert.doesNotMatch(JSON.stringify(i), /203\.0\.113\.42/);
+});
+test("quota denies without AI", async () => {
+  const [e, f, i, calls] = env({ quota: false });
+  assert.equal((await handle(req("/api/analyze", payload), e, f)).status, 429);
+  assert.equal(calls(), 0);
+});
+test("optional reviewed crawler extracts verifiable metadata", async () => {
+  const crawler = {
+    async fetch(r) {
+      assert.equal(new URL(r.url).hostname, "crawler.invalid");
+      return new Response(
+        '<title>Real Example</title><h1>Hi</h1><meta name="description" content="a">',
+      );
+    },
+  };
+  const [e, f] = env({ crawler });
+  const r = await handle(req("/api/analyze", payload), e, f);
+  const v = await r.json();
+  assert.equal(v.reviewed, true);
+  assert.match(v.findings[0].evidence, /Real Example/);
+  assert.equal(extractEvidence("<p>nothing</p>", "en").length, 2);
+});
+test("lead not stored without consent; approved lead store does not invoke AI", async () => {
+  const [e, f, inserts, calls] = env({ action: "lead" });
+  const c = { name: "Demo", email: "secret@example.com", consent: false };
+  assert.equal(
+    (await handle(req("/api/lead", { ...payload, contact: c }), e, f)).status,
+    400,
+  );
+  assert.equal(inserts.length, 0);
+  const r = await handle(
+    req("/api/lead", {
+      ...payload,
+      contact: { ...c, consent: true },
+      proposal: {
+        direction: "Scope",
+        hero: "Headline",
+        tagline: "Tagline",
+        price: "1 €",
+        findings: [],
+      },
+    }),
+    e,
+    f,
+  );
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).accepted, true);
+  assert.match(inserts[1][0], /INSERT INTO leads/);
+  assert.equal(calls(), 0);
+  assert.match(inserts[1][1][6], /unverified/);
+  assert.doesNotMatch(inserts[1][1][6], /"price":"1 €/);
+});
+
+test("email notification only after durable lead, fixed recipient, and provider receipt", async () => {
+  const [e, , inserts, calls] = env({ action: "lead" });
+  e.RESEND_API_KEY = "fake";
+  e.INQUIRY_FROM = "contact@example.com";
+  let email = 0;
+  const network = async (url, options) => {
+    if (url.includes("siteverify"))
+      return Response.json({
+        success: true,
+        action: "lead",
+        hostname: "preview.example.com",
+      });
+    assert.equal(url, "https://api.resend.com/emails");
+    assert.ok(inserts.some(([q]) => q.includes("INSERT INTO leads")));
+    const b = JSON.parse(options.body);
+    assert.deepEqual(b.to, ["libic.oliver@gmail.com"]);
+    assert.equal(b.reply_to, "demo@example.com");
+    assert.equal(options.headers["Idempotency-Key"], payload.leadId);
+    email++;
+    return Response.json({ id: "mock-receipt" });
+  };
+  const r = await handle(
+    req("/api/lead", {
+      ...payload,
+      contact: { name: "Demo", email: "demo@example.com", consent: true },
+    }),
+    e,
+    network,
+  );
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), {
+    accepted: true,
+    emailStatus: "provider_accepted",
+  });
+  assert.equal(email, 1);
+  assert.equal(calls(), 0);
+  assert.ok(inserts.some(([q]) => q.includes("UPDATE leads SET email_status")));
+});
+test("mail provider failure keeps durable lead with pending status", async () => {
+  const [e, , inserts] = env({ action: "lead" });
+  e.RESEND_API_KEY = "fake";
+  e.INQUIRY_FROM = "contact@example.com";
+  const network = async (url) =>
+    url.includes("siteverify")
+      ? Response.json({
+          success: true,
+          action: "lead",
+          hostname: "preview.example.com",
+        })
+      : new Response("error", { status: 503 });
+  const r = await handle(
+    req("/api/lead", {
+      ...payload,
+      contact: { name: "Demo", email: "demo@example.com", consent: true },
+    }),
+    e,
+    network,
+  );
+  assert.deepEqual(await r.json(), { accepted: true, emailStatus: "pending" });
+  assert.ok(inserts.some(([q]) => q.includes("INSERT INTO leads")));
+});
+
+test("sixth request from one IP is blocked even with different domains", async () => {
+  const [e, f, , calls] = env();
+  const counters = new Map();
+  e.LEADS = {
+    prepare() {
+      return {
+        bind(day, kind, max) {
+          return {
+            async run() {
+              const key = day + kind;
+              const n = counters.get(key) || 0;
+              if (n >= max) return { meta: { changes: 0 } };
+              counters.set(key, n + 1);
+              return { meta: { changes: 1 } };
+            },
+          };
+        },
+      };
+    },
+  };
+  for (let i = 0; i < 5; i++) {
+    const r = await handle(
+      req("/api/analyze", {
+        ...payload,
+        input: { ...input, url: `https://site${i}.example.com/` },
+      }),
+      e,
+      f,
+    );
+    assert.equal(r.status, 200);
+  }
+  const r = await handle(
+    req("/api/analyze", {
+      ...payload,
+      input: { ...input, url: "https://different.example.com" },
+    }),
+    e,
+    f,
+  );
+  assert.equal(r.status, 429);
+  assert.equal(calls(), 5);
+});

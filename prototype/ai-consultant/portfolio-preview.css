@@ -103,3 +103,61 @@
     padding-bottom: 14px;
   }
 }
+
+/* The first viewport is the interactive acquisition experience, not a banner. */
+.hero.consultant-hero, .motion-ready .hero.consultant-hero {
+  height: auto; min-height: 0;
+}
+.hero.consultant-hero .hero-viewport {
+  position: relative; height: auto; min-height: min(840px, 100svh);
+  max-height: none; overflow: visible;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .94fr);
+  align-items: center; gap: clamp(24px, 4vw, 72px);
+  padding: clamp(130px, 17svh, 180px) var(--gutter) clamp(70px, 10svh, 110px);
+}
+.hero.consultant-hero .hero-copy {
+  position: relative; inset: auto; width: auto; transform: none; opacity: 1;
+  translate: none;
+}
+.hero.consultant-hero .hero-title { font-size: clamp(84px, 10.1vw, 160px); }
+.hero.consultant-hero .hero-line { transform: scaleX(.85); }
+.hero.consultant-hero .hero-actions { flex-wrap: wrap; gap: 18px; }
+.consultant-hero-card {
+  position: relative; isolation: isolate; z-index: 5; border-radius: 22px;
+  overflow: hidden; width: 100%; color: #f7f3fc;
+  background: radial-gradient(ellipse at 87% 14%, #35204b 0%, transparent 58%), #100d16;
+  border: 1px solid #554169; box-shadow: 0 26px 90px #07040da0;
+}
+.consultant-hero-meta, .consultant-hero-foot {
+  display:flex; justify-content:space-between; align-items:center;
+  gap: 12px; padding: 18px clamp(22px, 3vw, 38px);
+  color: #cbb8df; font-size: 10px; font-weight: 500; letter-spacing: .12em;
+  border-bottom: 1px solid #ffffff14;
+}
+.consultant-hero-meta i { display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; background:#a78af8; box-shadow:0 0 18px #a78af8; }
+.consultant-hero-body { padding: clamp(22px, 3vw, 42px); }
+.consultant-hero-kicker { color: #beaaeb; font-size: 10px; letter-spacing: .17em; margin:0 0 12px; }
+.consultant-hero-body h2 { font-family: Inter, sans-serif; font-size: clamp(30px, 3.2vw, 49px); font-weight: 600; line-height:1.04; letter-spacing:-.06em; margin:0 0 18px; }
+.consultant-hero-body > p:not(.consultant-hero-kicker) { color: #c5bacc; font-size: 15px; line-height: 1.65; margin: 0 0 28px; }
+.consultant-hero-action { min-height: 57px; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; color:#130c20; background:#ad8af9; border:1px solid #ad8af9; border-radius:9px; font-weight:600; text-decoration:none; transition: background .2s, border-color .2s; }
+.consultant-hero-action .icon { width:20px; height:20px; }
+.consultant-hero-action:hover { background:#cab6ff; border-color:#cab6ff; }
+.consultant-hero-action.secondary { color:#eee7fa; background:#ffffff04; border-color:#654c7b; margin-top:10px; }
+.consultant-hero-action.secondary:hover { background:#ffffff12; border-color:#ad8af9; }
+.consultant-hero-action:focus-visible { outline:3px solid #e6d9ff; outline-offset:3px; }
+.consultant-hero-foot { border-bottom:0; border-top:1px solid #ffffff14; letter-spacing:.03em; justify-content:center; text-align:center; }
+@media (max-width: 900px) {
+  .hero.consultant-hero .hero-viewport { grid-template-columns:1fr; gap:26px; padding-top:120px; min-height:0; }
+  .hero.consultant-hero .hero-copy { order:1; }
+  .consultant-hero-card { order:0; }
+  .hero.consultant-hero .hero-title { font-size:clamp(72px, 15vw, 120px); }
+}
+@media (max-width: 560px) {
+  .hero.consultant-hero .hero-viewport { padding-top:90px; padding-bottom:64px; }
+  .consultant-hero-meta,.consultant-hero-foot { padding:14px 18px; font-size:9px; }
+  .consultant-hero-body { padding:24px 18px; }
+  .consultant-hero-body > p:not(.consultant-hero-kicker) { font-size:14px; margin-bottom:20px; }
+  .consultant-hero-body h2 { font-size:32px; }
+  .consultant-hero-action { min-height:50px; font-size:14px; }
+  .hero.consultant-hero .hero-title { font-size:clamp(58px, 17vw, 108px); }
+}

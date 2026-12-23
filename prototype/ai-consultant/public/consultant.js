@@ -207,7 +207,7 @@ const choices = {
 };
 let lang =
     new URLSearchParams(location.search).get("lang") === "en" ? "en" : "sk",
-  step = 0,
+  step = new URLSearchParams(location.search).get("start") === "new" ? 1 : 0,
   config = { mode: "demo" },
   out = null,
   accessToken = "",
@@ -666,6 +666,7 @@ async function generate() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ input: state, lang, token: accessToken }),
+        signal: AbortSignal.timeout(25000),
       });
       if (r.status === 429) out = fallback("limit");
       if (r.ok) {

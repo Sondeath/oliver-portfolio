@@ -38,6 +38,10 @@ for (const lang of ["sk", "en"])
     assert.ok(old.includes("contact-invitation"));
     const html = applyConsultantPreview(old, lang);
     assert.ok(html.includes("consultant-ribbon"));
+    assert.ok(html.includes("consultant-hero-card"));
+    assert.ok(html.indexOf("consultant-hero-card") < html.indexOf("work-section"));
+    assert.ok(html.includes("start=new"));
+    assert.ok(!html.includes('class="hero-scene"'));
     assert.ok(html.includes("consultant-close"));
     assert.ok(!html.includes('class="contact-invitation"'));
     assert.ok(html.includes(`href="/consultant/?lang=${lang}"`));
@@ -48,7 +52,7 @@ for (const lang of ["sk", "en"])
     assert.match(html, /service-feature--merch[\s\S]{1,140}href="mailto:/);
     assert.equal(
       (html.match(new RegExp(`/consultant/\\?lang=${lang}`, "g")) || []).length,
-      7,
+      9,
     );
     assert.ok(old.includes("contact-invitation"));
   });

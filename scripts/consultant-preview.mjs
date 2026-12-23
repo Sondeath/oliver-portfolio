@@ -32,6 +32,12 @@ const text = {
     noteLabel: "Bez registrácie",
     note: "Zadajte adresu svojho webu alebo začnite od nuly. Získate personalizovaný návrh a nezáväzný odhad ešte predtým, než vyplníte kontaktné údaje.",
     fallback: "Priamy e-mail",
+    heroLabel: "AI PROJEKTOVÝ KONZULTANT / 01",
+    heroHeading: "Predstavte si svoj nový web.",
+    heroDetail: "Za pár otázok získate návrh dizajnu, rozsahu a orientačnej investície. Vytvorený pre vaše podnikanie.",
+    existing: "Analyzovať môj web",
+    newWeb: "Navrhnúť nový web",
+    free: "Bezplatné · 2–3 minúty · bez registrácie",
     ribbon: "Čo môže váš web robiť lepšie?",
     ribbonText:
       "Vyskúšajte AI konzultáciu a získajte prvý návrh pre vaše podnikanie.",
@@ -45,6 +51,12 @@ const text = {
     noteLabel: "No registration",
     note: "Enter a URL or start from scratch. Get a personalized concept and an indicative estimate before sharing your contact details.",
     fallback: "Direct email",
+    heroLabel: "AI PROJECT CONSULTANT / 01",
+    heroHeading: "Imagine your new website.",
+    heroDetail: "Answer a few questions and get a design concept, scope and indicative investment tailored to your business.",
+    existing: "Analyze my website",
+    newWeb: "Design a new website",
+    free: "Free · 2–3 minutes · no registration",
     ribbon: "What could your website do better?",
     ribbonText:
       "Try the AI consultation and get a first concept for your business.",
@@ -95,6 +107,10 @@ export function applyConsultantPreview(html, lang, page = "home") {
     },
   );
   if (page === "home") {
+    // Replace the decorative stage with the actual entry point, above the fold.
+    html = html.replace(/<section class="hero"/, '<section class="hero consultant-hero"');
+    html = html.replace(/<figure\s+class="hero-scene"[\s\S]*?<\/figure>/, `<aside class="consultant-hero-card" aria-labelledby="ai-hero-title"><div class="consultant-hero-meta"><span><i aria-hidden="true"></i> ${c.heroLabel}</span><span>01 / 04</span></div><div class="consultant-hero-body"><p class="consultant-hero-kicker">OLIVER LIBIČ · AI STUDIO</p><h2 id="ai-hero-title">${c.heroHeading}</h2><p>${c.heroDetail}</p><a class="consultant-hero-action" href="${target}">${c.existing}${arrow}</a><a class="consultant-hero-action secondary" href="${target}&amp;start=new">${c.newWeb}${arrow}</a></div><div class="consultant-hero-foot">${c.free}</div></aside>`);
+
     html = html.replace(
       /(<p class="process-description"[^>]*>)[\s\S]*?(<\/p>)/,
       `$1${c.intro}$2`,

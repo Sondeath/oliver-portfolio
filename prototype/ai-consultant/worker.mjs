@@ -281,6 +281,8 @@ function cleanAI(raw) {
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
   const data = JSON.parse(s);
+  // Some multilingual models translate this key despite explicit instructions.
+  if (!data.direction && typeof data.smerovanie === "string") data.direction = data.smerovanie;
   for (const [key, n] of [
     ["direction", 650],
     ["hero", 95],
@@ -340,6 +342,12 @@ async function sandboxEvidence(raw, lang, network) {
     return null;
   return extractEvidence(await boundedBody(response, 131072), lang);
 }
+async function withTimeout(promise, ms) {
+  let timer;
+  try {
+    return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(Error("AI timeout")), ms); })]);
+  } finally { clearTimeout(timer); }
+}
 async function analyze(input, lang, env, network) {
   const rec = recommendations(input, lang);
   if (input.url && env.SANDBOX_FIXED_REVIEW === "true") {
@@ -385,7 +393,7 @@ async function analyze(input, lang, env, network) {
     websiteEvidence: rec.findings,
     language: lang,
   };
-  const raw = await env.AI.run(MODEL, {
+  const raw = await withTimeout(env.AI.run(MODEL, {
     messages: [
       {
         role: "system",
@@ -396,10 +404,9 @@ async function analyze(input, lang, env, network) {
     ],
     max_completion_tokens: 550,
     chat_template_kwargs: { enable_thinking: false },
-    response_format: { type: "json_object" },
     temperature: 0.2,
     stream: false,
-  });
+  }), 18000);
   return { mode: "live", ...rec, ...cleanAI(raw) };
 }
 const CONTACT_EMAIL = "libic.oliver@gmail.com";

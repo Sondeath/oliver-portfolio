@@ -245,7 +245,8 @@ function tr(root = document) {
   root.querySelectorAll("[data-i]").forEach((x) => {
     x.textContent = t(x.dataset.i);
   });
-  $("#demo-badge").textContent = t(config.mode === "live" ? "live" : "demo");
+  $("#demo-badge").textContent = config.privateSandbox ? (lang === "sk" ? "SÚKROMNÝ TEST / AI" : "PRIVATE TEST / AI") : t(config.mode === "live" ? "live" : "demo");
+  if(config.privateSandbox) document.querySelectorAll('[data-i="prototype"]').forEach(x=>x.textContent=lang==="sk"?"Súkromný test · používajte iba fiktívne údaje":"Private test · use synthetic data only");
   document.documentElement.lang = lang;
   const portfolioLink = $("#portfolio-link");
   if (portfolioLink && document.body.dataset.integratedPreview === "1") {
@@ -707,6 +708,12 @@ function resetChallenge() {
 }
 let challengeScript;
 async function mountChallenge(action) {
+  if(config.privateSandbox) {
+    accessToken = "private-sandbox";
+    const target = $("#challenge");
+    if (target) target.textContent = lang === "sk" ? "Overené súkromným prihlásením." : "Verified with private sign-in.";
+    return;
+  }
   try {
     if (!challengeScript) {
       challengeScript = new Promise((res, rej) => {

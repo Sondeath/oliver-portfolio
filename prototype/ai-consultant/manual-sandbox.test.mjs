@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { verifySandboxAccess } from "./manual-sandbox-entry.mjs";
+const host="https://oliver-ai-consultant-sandbox.oliver-6b1.workers.dev";
+const iss="https://oliver-6b1.cloudflareaccess.com";
+const aud="7f082ae78d001856d8fe8440c1acee58bc66d1eb4e1fc42e356ab2405be081f3";
+test("Sandbox requires signed audience-bound JWT from an owner, only on exact hostname",async()=>{
+ const pair=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+ const jwk=await crypto.subtle.exportKey("jwk",pair.publicKey);jwk.kid="test";
+ const net=async url=>{assert.equal(url,iss+"/cdn-cgi/access/certs");return Response.json({keys:[jwk]})};
+ const enc=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
+ const mk=async body=>{const s=enc({alg:"RS256",kid:"test"})+"."+enc(body);const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",pair.privateKey,new TextEncoder().encode(s));return s+"."+Buffer.from(sig).toString("base64url")};
+ const good={iss,aud:[aud],exp:Math.floor(Date.now()/1000)+600,email:"libic.oliver@gmail.com"};
+ const req=(token,url=host)=>new Request(url,{headers:{"Cf-Access-Jwt-Assertion":token}});
+ const token=await mk(good);
+ assert.equal(await verifySandboxAccess(req(token),net),true);
+ assert.equal(await verifySandboxAccess(req(token,"https://other.example"),net),false);
+ assert.equal(await verifySandboxAccess(req(token.slice(0,-5)+"abcde"),net),false);
+ assert.equal(await verifySandboxAccess(req(await mk({...good,aud:["wrong"]})),net),false);
+ assert.equal(await verifySandboxAccess(req(await mk({...good,email:"someone@example.com"})),net),false);
+});

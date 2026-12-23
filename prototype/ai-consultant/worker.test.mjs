@@ -395,3 +395,14 @@ test("native email sends after insert to fixed recipient without fallback double
   assert.equal((await r.json()).emailStatus, "provider_accepted");
   assert.equal(emails, 1);
 });
+
+test("Only explicit private wrapper can opt out of public Turnstile verification", async () => {
+  const [e, f] = env();
+  delete e.TURNSTILE_SITE_KEY;
+  delete e.TURNSTILE_SECRET_KEY;
+  const r = await handle(req("/api/analyze", {...payload,token:"private-sandbox"}),e,f);
+  assert.equal(r.status,503);
+  const privateR = await handle(req("/api/analyze", {...payload,token:"private-sandbox"}),e,f,true);
+  assert.equal(privateR.status,200);
+  assert.equal((await privateR.json()).mode,"live");
+});

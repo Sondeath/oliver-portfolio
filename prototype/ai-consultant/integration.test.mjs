@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { renderPage } from "../../scripts/render-page.mjs";
 import {
   consultantPreviewEnabled,
+  consultantReleaseEnabled,
   applyConsultantPreview,
 } from "../../scripts/consultant-preview.mjs";
 const template = await readFile(
@@ -56,3 +57,15 @@ for (const lang of ["sk", "en"])
     );
     assert.ok(old.includes("contact-invitation"));
   });
+
+
+test("production integration is opt-in and links only to dedicated AI host", () => {
+  assert.equal(consultantReleaseEnabled("https://oliverlibic.dev",{}),false);
+  assert.throws(()=>consultantReleaseEnabled("https://wrong.example",{CONSULTANT_RELEASE:"1"}));
+  assert.equal(consultantReleaseEnabled("https://oliverlibic.dev",{CONSULTANT_RELEASE:"1"}),true);
+  const old=renderPage(template,"sk","https://oliverlibic.dev");
+  const release=applyConsultantPreview(old,"sk","home",true);
+  assert.ok(release.includes('href="https://ai.oliverlibic.dev/?lang=sk"'));
+  assert.ok(!release.includes('href="/consultant/'));
+  assert.ok(old.includes("contact-invitation"));
+});

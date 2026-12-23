@@ -106,14 +106,15 @@
 
 /* The first viewport is the interactive acquisition experience, not a banner. */
 .hero.consultant-hero, .motion-ready .hero.consultant-hero {
-  height: auto; min-height: 0;
+  height: auto; min-height: 0; z-index: 8;
 }
 .hero.consultant-hero .hero-viewport {
-  position: relative; height: auto; min-height: min(840px, 100svh);
+  position: relative; height: auto; min-height: min(1080px, 100svh);
+  width: 100%; max-width: 1920px; margin-inline:auto;
   max-height: none; overflow: visible;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .94fr);
   align-items: center; gap: clamp(24px, 4vw, 72px);
-  padding: clamp(130px, 17svh, 180px) var(--gutter) clamp(70px, 10svh, 110px);
+  padding: clamp(110px, 16svh, 180px) clamp(22px, 4.5vw, 100px) clamp(55px, 8svh, 100px);
 }
 .hero.consultant-hero .hero-copy {
   position: relative; inset: auto; width: auto; transform: none; opacity: 1;
@@ -160,4 +161,33 @@
   .consultant-hero-body h2 { font-size:32px; }
   .consultant-hero-action { min-height:50px; font-size:14px; }
   .hero.consultant-hero .hero-title { font-size:clamp(58px, 17vw, 108px); }
+}
+
+.motion-ready .consultant-hero + .work-section { margin-top: 0; }
+
+.consultant-hero-meta > span:last-child { white-space:nowrap; }
+@media (max-width: 360px) {
+  .consultant-hero-meta,.consultant-hero-foot { padding:12px 15px; }
+  .consultant-hero-meta { font-size:8px; letter-spacing:.08em; }
+  .consultant-hero-body { padding:20px 15px; }
+  .consultant-hero-body h2 { font-size:29px; margin-bottom:14px; }
+  .consultant-hero-body > p:not(.consultant-hero-kicker) { line-height:1.55; margin-bottom:18px; }
+}
+@media (min-width: 2300px) {
+  .hero.consultant-hero .hero-viewport {
+    max-width:min(3000px,84vw); min-height:min(1700px,83svh);
+    padding:clamp(150px,12svh,280px) clamp(70px,4vw,160px) 140px;
+    gap:clamp(70px,5vw,160px);
+  }
+  .hero.consultant-hero .hero-title { font-size:clamp(170px,8.5vw,300px); }
+  .hero.consultant-hero .hero-description { max-width:790px; font-size:clamp(22px,1.05vw,34px); }
+  .hero.consultant-hero .hero-subtitle { font-size:clamp(32px,1.5vw,52px); }
+  .hero.consultant-hero .hero-eyebrow { font-size:clamp(15px,.65vw,24px); }
+  .hero.consultant-hero .hero-actions .button,.hero.consultant-hero .hero-actions .text-link { font-size:clamp(19px,.8vw,28px); }
+  .consultant-hero-body { padding:clamp(48px,2.4vw,80px); }
+  .consultant-hero-body h2 { font-size:clamp(52px,2.65vw,94px); }
+  .consultant-hero-body > p:not(.consultant-hero-kicker) { font-size:clamp(20px,.96vw,32px); }
+  .consultant-hero-kicker,.consultant-hero-meta,.consultant-hero-foot { font-size:clamp(15px,.65vw,22px); }
+  .consultant-hero-action { font-size:clamp(22px,.95vw,32px); min-height:clamp(70px,3vw,110px); padding:22px 30px; }
+  .consultant-hero-action .icon { width:32px; height:32px; }
 }

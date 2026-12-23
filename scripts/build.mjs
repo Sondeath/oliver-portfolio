@@ -13,7 +13,7 @@ import { build as bundle, transform } from "esbuild";
 import { renderPage } from "./render-page.mjs";
 import { productionOrigin, crawlerFiles, indexNowKey } from "./seo.mjs";
 import { routes, retiredPageRedirects } from "../content/routes.mjs";
-import { consultantPreviewEnabled, consultantFiles, applyConsultantPreview } from "./consultant-preview.mjs";
+import { consultantPreviewEnabled, consultantReleaseEnabled, consultantFiles, applyConsultantPreview } from "./consultant-preview.mjs";
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const output = resolve(root, "dist");
 const branchPreviewOrigin =
@@ -40,6 +40,7 @@ export function publicationOrigin(env = process.env) {
   return url.origin;
 }
 const localConsultantPreview = consultantPreviewEnabled(publicationOrigin());
+const consultantRelease = consultantReleaseEnabled(publicationOrigin());
 // Explicit publication list: reviews, source code, prompts and secrets stay private.
 const styleFiles = [
   "styles.css",
@@ -50,7 +51,7 @@ const styleFiles = [
   "contact.css",
   "locale.css",
   "brand.css",
-  ...(localConsultantPreview ? ["prototype/ai-consultant/portfolio-preview.css"] : []),
+  ...((localConsultantPreview || consultantRelease) ? ["prototype/ai-consultant/portfolio-preview.css"] : []),
 ];
 const sourceFiles = [
   "favicon.ico",
@@ -176,7 +177,7 @@ export async function build() {
     const destination = resolve(output, file);
     await mkdir(dirname(destination), { recursive: true });
     const rendered = renderPage(template, lang, origin, { page });
-    await writeFile(destination, optimizePage(localConsultantPreview ? applyConsultantPreview(rendered, lang, page) : rendered, page, assets));
+    await writeFile(destination, optimizePage((localConsultantPreview || consultantRelease) ? applyConsultantPreview(rendered, lang, page, consultantRelease) : rendered, page, assets));
   }
   await writeFile(resolve(output, "_redirects"), Object.entries(retiredPageRedirects)
     .map(([path, destination]) => `${path} ${destination} 301`).join("\n") + "\n");

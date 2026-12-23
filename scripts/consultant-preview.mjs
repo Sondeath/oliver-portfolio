@@ -10,6 +10,11 @@ export function consultantPreviewEnabled(origin, env = process.env) {
   }
   return true;
 }
+export function consultantReleaseEnabled(origin, env = process.env) {
+  if (env.CONSULTANT_RELEASE !== "1") return false;
+  if (new URL(origin).origin !== "https://oliverlibic.dev") throw Error("CONSULTANT_RELEASE is only for the production origin");
+  return true;
+}
 export const consultantFiles = [
   "index.html",
   "consultant.css",
@@ -32,7 +37,7 @@ const text = {
     noteLabel: "Bez registrácie",
     note: "Zadajte adresu svojho webu alebo začnite od nuly. Získate personalizovaný návrh a nezáväzný odhad ešte predtým, než vyplníte kontaktné údaje.",
     fallback: "Priamy e-mail",
-    heroLabel: "AI PROJEKTOVÝ KONZULTANT / 01",
+    heroLabel: "AI PROJEKTOVÝ KONZULTANT",
     heroHeading: "Predstavte si svoj nový web.",
     heroDetail: "Za pár otázok získate návrh dizajnu, rozsahu a orientačnej investície. Vytvorený pre vaše podnikanie.",
     existing: "Analyzovať môj web",
@@ -51,7 +56,7 @@ const text = {
     noteLabel: "No registration",
     note: "Enter a URL or start from scratch. Get a personalized concept and an indicative estimate before sharing your contact details.",
     fallback: "Direct email",
-    heroLabel: "AI PROJECT CONSULTANT / 01",
+    heroLabel: "AI PROJECT CONSULTANT",
     heroHeading: "Imagine your new website.",
     heroDetail: "Answer a few questions and get a design concept, scope and indicative investment tailored to your business.",
     existing: "Analyze my website",
@@ -64,9 +69,9 @@ const text = {
 };
 const arrow =
   '<img class="icon" src="/assets/icons/arrow-up-right.svg" width="24" height="24" alt="">';
-export function applyConsultantPreview(html, lang, page = "home") {
+export function applyConsultantPreview(html, lang, page = "home", release = false) {
   const c = text[lang];
-  const target = "/consultant/?lang=" + lang;
+  const target = (release ? "https://ai.oliverlibic.dev/?lang=" : "/consultant/?lang=") + lang;
   // Replace only prominent, generic/web-related mail actions. Merch and automation
   // have specialized needs outside the prototype scope; keep their targeted mail links.
   html = html.replace(

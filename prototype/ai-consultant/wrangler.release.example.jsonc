@@ -1,0 +1,22 @@
+{
+  "name": "oliver-ai-consultant",
+  "main": "release-entry.mjs",
+  "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {"directory": "./public", "binding": "ASSETS", "run_worker_first": true},
+  "ai": {"binding": "AI"},
+  "d1_databases": [
+    {"binding": "LEADS", "database_name": "oliver-ai-consultant-live", "database_id": "REPLACE_WITH_APPROVED_LIVE_EU_DATABASE_ID", "jurisdiction": "eu"}
+  ],
+  "send_email": [
+    {"name": "EMAIL", "destination_address": "libic.oliver@gmail.com", "allowed_sender_addresses": ["ai@ai-mail.oliverlibic.dev"]}
+  ],
+  "vars": {
+    "ENABLE_LIVE": "false",
+    "PUBLIC_REVIEW": "false",
+    "INQUIRY_FROM": "ai@ai-mail.oliverlibic.dev"
+  },
+  "observability": {"enabled": false}
+}

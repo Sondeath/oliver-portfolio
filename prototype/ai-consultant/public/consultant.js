@@ -12,6 +12,8 @@ const copy = {
     private: "Kontaktné údaje až na konci. Žiadne záväzky.",
     direct: "Napíšte Oliverovi ↗",
     prototype: "Izolovaný prototyp · bez ostrého odosielania",
+    liveFooter: "Bezplatná AI konzultácia · kontaktné údaje až na konci",
+    dataNotice: "Nevkladajte dôverné ani osobné údaje do opisu projektu. Na vytvorenie konceptu používame zadané odpovede a verejný obsah webu. Kontakt odovzdáte Oliverovi až po potvrdení.",
     demo: "KONCEPT / DEMO",
     live: "AI KONZULTÁCIA",
     startTitle: "Začnime vaším webom.",
@@ -95,6 +97,8 @@ const copy = {
     private: "Contact details at the end. No obligations.",
     direct: "Contact Oliver ↗",
     prototype: "Isolated prototype · no real submissions",
+    liveFooter: "Free AI consultation · contact details only at the end",
+    dataNotice: "Do not enter confidential or personal data in the project description. Your answers and public website content are used to generate a concept. Your contact is sent to Oliver only after your confirmation.",
     demo: "CONCEPT / DEMO",
     live: "AI CONSULTATION",
     startTitle: "Let’s start with your website.",
@@ -247,8 +251,12 @@ function tr(root = document) {
   });
   $("#demo-badge").textContent = config.privateSandbox ? (lang === "sk" ? "SÚKROMNÝ TEST / AI" : "PRIVATE TEST / AI") : t(config.mode === "live" ? "live" : "demo");
   if(config.privateSandbox) document.querySelectorAll('[data-i="prototype"]').forEach(x=>x.textContent=lang==="sk"?"Súkromný test · používajte iba fiktívne údaje":"Private test · use synthetic data only");
+  if(config.mode==="live" && !config.privateSandbox) document.querySelectorAll('[data-i="prototype"]').forEach(x=>x.textContent=t("liveFooter"));
   document.documentElement.lang = lang;
   const portfolioLink = $("#portfolio-link");
+  if(portfolioLink && config.mode==="live" && !config.privateSandbox) {
+    portfolioLink.href = lang === "en" ? "https://oliverlibic.dev/en/" : "https://oliverlibic.dev/";
+  }
   if (portfolioLink && document.body.dataset.integratedPreview === "1") {
     portfolioLink.href = lang === "en" ? "/en/" : "/";
     portfolioLink.setAttribute(
@@ -322,6 +330,7 @@ function actions(next) {
 function render() {
   notify();
   accessToken = "";
+  if(widget !== null && window.turnstile) { try { window.turnstile.remove(widget); } catch {} }
   widget = null;
   const screen = $("#screen");
   screen.replaceChildren();
@@ -431,8 +440,10 @@ function render() {
       el("p", { class: "field", text: t("deadline") }),
       buttons("deadline"),
     );
-    if (config.mode === "live")
+    if (config.mode === "live") {
+      screen.append(el("p",{class:"small",text:t("dataNotice")}));
       screen.append(el("div", { class: "challenge", id: "challenge" }));
+    }
     screen.append(actions(generate));
     if (config.mode === "live") mountChallenge("analyze");
   } else if (step === 5) {

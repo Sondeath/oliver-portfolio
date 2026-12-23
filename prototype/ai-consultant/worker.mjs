@@ -342,6 +342,22 @@ async function sandboxEvidence(raw, lang, network) {
     return null;
   return extractEvidence(await boundedBody(response, 131072), lang);
 }
+// Only enabled by a dedicated release Worker after egress QA. Cloudflare's
+// deployed global fetch blocks private/reserved/internal IP destinations.
+// https://developers.cloudflare.com/workers/runtime-apis/fetch/#outbound-fetch-ip-protections
+// Use a clean HTTPS homepage request; never forward visitor headers, query,
+// credentials, cookies, fragments or follow redirects. No scripts/images fetched.
+export async function publicSiteEvidence(raw, lang, network = fetch) {
+  const target = publicUrl(raw);
+  if (target.hostname === "ai.oliverlibic.dev") return null;
+  target.pathname = "/";
+  const response = await network(target.href, {
+    method: "GET", redirect: "manual", headers: { accept: "text/html" },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok || !(response.headers.get("content-type") || "").match(/^text\/html(?:;|$)/i)) return null;
+  return extractEvidence(await boundedBody(response, 131072), lang);
+}
 async function withTimeout(promise, ms) {
   let timer;
   try {
@@ -360,6 +376,14 @@ async function analyze(input, lang, env, network) {
     } catch {
       /* fail closed */
     }
+  } else if (input.url && env.PUBLIC_REVIEW === "true") {
+    try {
+      const evidence = await publicSiteEvidence(input.url, lang, network);
+      if (evidence) {
+        rec.findings = evidence;
+        rec.reviewed = true;
+      }
+    } catch { /* fail closed; never invent an audit */ }
   } else if (input.url && env.PUBLIC_CRAWLER) {
     try {
       const u = publicUrl(input.url);

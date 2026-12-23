@@ -138,7 +138,7 @@ function render(now) {
   root.style.setProperty("--services-progress", servicesProgress.toFixed(5));
   root.style.setProperty("--process-progress", processProgress.toFixed(5));
   root.style.setProperty("--contact-progress", contactProgress.toFixed(5));
-  const heroHidden = !motionDisabled() && arrival >= 0.2;
+  const heroHidden = !hero.classList.contains("consultant-hero") && !motionDisabled() && arrival >= 0.2;
   if (heroCopy.inert !== heroHidden) heroCopy.inert = heroHidden;
   liquidEffect?.setScrollProgress(arrival);
   servicesEffect?.setScrollProgress(servicesProgress);
@@ -146,8 +146,8 @@ function render(now) {
   const stage =
     progress < 0.05 ? "0" : progress < 0.35 ? "1" : progress < 0.72 ? "2" : "3";
   if (root.dataset.stage !== stage) root.dataset.stage = stage;
-  scene.style.setProperty("--scene-tilt-x", tiltX.toFixed(3) + "deg");
-  scene.style.setProperty("--scene-tilt-y", tiltY.toFixed(3) + "deg");
+  scene?.style.setProperty("--scene-tilt-x", tiltX.toFixed(3) + "deg");
+  scene?.style.setProperty("--scene-tilt-y", tiltY.toFixed(3) + "deg");
   if (progress !== target || arrival !== arrivalTarget || servicesProgress !== servicesTarget || processProgress !== processTarget || contactProgress !== contactTarget || tiltX !== targetX || tiltY !== targetY) {
     frame = requestAnimationFrame(render);
   } else {

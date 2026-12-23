@@ -7,6 +7,7 @@ import {
   validateInput,
   estimate,
   extractEvidence,
+  publicSiteEvidence,
 } from "./worker.mjs";
 const input = {
   url: "https://example.com/",
@@ -405,4 +406,22 @@ test("Only explicit private wrapper can opt out of public Turnstile verification
   const privateR = await handle(req("/api/analyze", {...payload,token:"private-sandbox"}),e,f,true);
   assert.equal(privateR.status,200);
   assert.equal((await privateR.json()).mode,"live");
+});
+
+
+test("public review uses exactly one clean homepage HTTPS fetch; no redirects, special hosts or forwarded credentials", async () => {
+  let calls = 0;
+  const result = await publicSiteEvidence("https://example.org/account?token=hidden#frag", "en", async (url,opt) => {
+    calls++;
+    assert.equal(url, "https://example.org/");
+    assert.equal(opt.method,"GET");
+    assert.equal(opt.redirect,"manual");
+    assert.deepEqual(opt.headers,{accept:"text/html"});
+    return new Response("<html><title>Example</title><h1>Hello</h1></html>",{headers:{"content-type":"text/html"}});
+  });
+  assert.equal(calls,1);
+  assert.match(JSON.stringify(result),/Example/);
+  assert.equal(await publicSiteEvidence("https://example.org/","en",async ()=>new Response(null,{status:302,headers:{location:"https://127.0.0.1/"}})),null);
+  await assert.rejects(publicSiteEvidence("https://127.0.0.1/","en",async()=>assert.fail("private literal must not fetch")));
+  assert.equal(await publicSiteEvidence("https://ai.oliverlibic.dev/","en",async()=>assert.fail("self-loop must not fetch")),null);
 });

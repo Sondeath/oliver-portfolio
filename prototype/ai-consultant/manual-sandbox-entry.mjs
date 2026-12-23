@@ -39,12 +39,30 @@ export async function verifySandboxAccess(req, network = fetch) {
   } catch { return false; }
 }
 
-export function makeSandbox(html, csp) {
+export function makeSandbox(html, csp, portfolio = null) {
   return {async fetch(req, env) {
     if (!(await verifySandboxAccess(req))) return new Response("Private sandbox. Authentication required.",{status:403,headers:{"cache-control":"no-store"}});
     const p = new URL(req.url).pathname;
     const privateEnv = {...env, ENABLE_LIVE:"true",SANDBOX_FIXED_REVIEW:"true",INQUIRY_FROM:"ai@ai-mail.oliverlibic.dev"};
     if (p.startsWith("/api/")) return handle(req,privateEnv,fetch,true);
+    if (req.method==="GET" && portfolio) {
+      const home = portfolio.pages[p];
+      if (home) return new Response(home.html,{headers:{
+        "content-type":"text/html; charset=utf-8", "content-security-policy":home.csp,
+        "cache-control":"no-store", "x-content-type-options":"nosniff",
+        "x-robots-tag":"noindex, nofollow","referrer-policy":"no-referrer"
+      }});
+      // Exact published static asset path allowlist; never forward cookies, URL
+      // parameters or Access headers, and never follow a redirect.
+      if (portfolio.assets.includes(p)) {
+        const res = await fetch("https://oliverlibic.dev"+p,{method:"GET",redirect:"error",signal:AbortSignal.timeout(6000)});
+        if (!res.ok) return new Response("Asset unavailable",{status:404});
+        return new Response(res.body,{headers:{
+          "content-type":res.headers.get("content-type")||"application/octet-stream",
+          "cache-control":"private, max-age=300","x-content-type-options":"nosniff"
+        }});
+      }
+    }
     if (p!=="/" || req.method!=="GET") return new Response("Not found",{status:404});
     return new Response(html,{headers:{
       "content-type":"text/html; charset=utf-8",

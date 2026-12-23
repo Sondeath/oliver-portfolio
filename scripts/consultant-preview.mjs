@@ -11,7 +11,7 @@ export function consultantPreviewEnabled(origin, env = process.env) {
   return true;
 }
 export function consultantReleaseEnabled(origin, env = process.env) {
-  if (env.CONSULTANT_RELEASE !== "1") return false;
+  if (env.CONSULTANT_RELEASE !== "1" && !(env.WORKERS_CI_BRANCH === "main" && new URL(origin).origin === "https://oliverlibic.dev")) return false;
   if (new URL(origin).origin !== "https://oliverlibic.dev") throw Error("CONSULTANT_RELEASE is only for the production origin");
   return true;
 }

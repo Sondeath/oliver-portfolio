@@ -61,6 +61,8 @@ for (const lang of ["sk", "en"])
 
 test("production integration is opt-in and links only to dedicated AI host", () => {
   assert.equal(consultantReleaseEnabled("https://oliverlibic.dev",{}),false);
+  assert.equal(consultantReleaseEnabled("https://oliverlibic.dev",{WORKERS_CI_BRANCH:"main"}),true);
+  assert.equal(consultantReleaseEnabled("https://oliverlibic.dev",{WORKERS_CI_BRANCH:"prototype/ai-consultant"}),false);
   assert.throws(()=>consultantReleaseEnabled("https://wrong.example",{CONSULTANT_RELEASE:"1"}));
   assert.equal(consultantReleaseEnabled("https://oliverlibic.dev",{CONSULTANT_RELEASE:"1"}),true);
   const old=renderPage(template,"sk","https://oliverlibic.dev");

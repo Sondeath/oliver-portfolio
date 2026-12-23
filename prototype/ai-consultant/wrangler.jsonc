@@ -1,0 +1,30 @@
+{
+  "name": "oliver-ai-consultant-sandbox",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "ai": { "binding": "AI" },
+  "d1_databases": [{
+    "binding": "LEADS",
+    "database_name": "oliver-ai-consultant-sandbox",
+    "database_id": "e6e6f822-8bd9-4931-b221-2d68ed55bcf8",
+    "jurisdiction": "eu"
+  }],
+  "send_email": [{
+    "name": "EMAIL",
+    "destination_address": "libic.oliver@gmail.com",
+    "allowed_sender_addresses": ["ai@ai-mail.oliverlibic.dev"]
+  }],
+  "vars": {
+    "ENABLE_LIVE": "false",
+    "SANDBOX_FIXED_REVIEW": "true",
+    "INQUIRY_FROM": "ai@ai-mail.oliverlibic.dev"
+  },
+  "observability": { "enabled": false }
+}

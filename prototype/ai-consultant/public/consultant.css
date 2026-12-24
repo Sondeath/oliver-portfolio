@@ -774,3 +774,73 @@ header.top {
 }
 
 .result-block .price { margin-top: 20px; }
+
+/* Same visual language as the portfolio's AI entry: editorial Inter, a
+   subtle violet gradient, and a compact mobile introduction. */
+:root { --ink:#100d16; --panel:#17121f; --accent:#ad8af9; --white:#f7f3fc; --muted:#c5bacc; --line:#ffffff20; }
+body { min-height:100vh; background:radial-gradient(ellipse at 82% 17%,#251832 0%,transparent 60%); }
+header.top { max-width:calc(1440px + 2 * clamp(16px,4.5vw,80px)); padding-inline:clamp(16px,4.5vw,80px); border-bottom-color:#ffffff12; }
+.brand-symbol { background:transparent; mix-blend-mode:screen; border-radius:50%; }
+.brand-symbol > img { mix-blend-mode:normal; }
+.brand-name { color:var(--white); }
+.brand-services { color:#bba8da; }
+.demo-badge { border-color:#554169; border-radius:20px; color:#d5c3ff; }
+.language button { border-radius:7px; min-height:36px; min-width:28px; }
+.language button[aria-pressed="true"] { background:#ad8af91a; color:#e7d9ff; text-decoration:none; }
+.layout { max-width:calc(1440px + 2 * clamp(16px,4.5vw,80px)); padding:clamp(38px,6vw,88px) clamp(16px,4.5vw,80px); grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:clamp(26px,5vw,76px); }
+.intro { overflow:visible; min-width:0; padding-block:clamp(12px,2vw,28px); }
+.intro .eyebrow { color:#c3a1f9; }
+.intro h1 {
+  font:600 clamp(38px,5.25vw,84px)/1.14 Inter,Arial,sans-serif;
+  letter-spacing:-.065em; margin:clamp(16px,2vw,30px) 0 0;
+  white-space:normal; text-wrap:balance;
+}
+.intro h1 > span { display:block; }
+.intro h1 > .accent { color:#c3a1f9; }
+.intro .lead { max-width:520px; font-size:clamp(15px,1.35vw,19px); line-height:1.75; margin:22px 0 24px; }
+.signals { grid-template-columns:auto 1fr; gap:9px 14px; font-size:14px; }
+.studio { border-radius:22px; background:radial-gradient(ellipse at 87% 14%,#35204b 0%,transparent 60%),#15111d; border:1px solid #554169; box-shadow:0 26px 90px #07040d70; }
+.studio-top { padding:18px clamp(20px,3vw,38px); }
+#screen h2 { font-size:clamp(26px,3.2vw,42px); font-weight:600; line-height:1.14; letter-spacing:-.055em; }
+#screen { min-height:0; }
+.option { background:#ffffff04; border-color:#654c7b; border-radius:9px; }
+.field input,.field textarea,.field select { border-color:#654c7b; border-radius:9px; background:#100d16a0; }
+.primary,.secondary { min-height:50px; border-radius:9px; font-size:14px; }
+.primary:hover { background:#cab6ff; }
+.price strong { font:600 clamp(28px,3.2vw,46px)/1.2 Inter,Arial,sans-serif; letter-spacing:-.045em; }
+.studio-foot { color:var(--muted); }
+@media (min-width:2300px) {
+  header.top,.layout { max-width:2600px; padding-inline:100px; }
+  .layout { gap:100px; padding-block:130px; }
+  .intro h1 { font-size:clamp(96px,4.4vw,160px); }
+  .intro .lead { max-width:800px; font-size:27px; }
+  .signals { font-size:20px; }
+  .eyebrow,.mini-label,.demo-badge { font-size:15px; }
+  #screen { padding:56px; }
+  #screen h2 { font-size:60px; }
+  .muted,.field,.option,.primary,.secondary,.finding,.result-block #direction,.studio-foot { font-size:19px; }
+  .option,.primary,.secondary { min-height:68px; }
+  .language button { font-size:18px; }
+}
+@media (max-width:850px) {
+  .layout { grid-template-columns:minmax(0,1fr); gap:22px; padding-block:24px 40px; }
+  .intro { padding:0; }
+  .intro h1 { font-size:clamp(29px,6.6vw,49px); margin-top:12px; line-height:1.18; letter-spacing:-.055em; }
+  .intro h1 > span { display:inline; }
+  .intro .lead { margin:10px 0 15px; font-size:14px; max-width:650px; line-height:1.5; }
+  .signals { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:11px; }
+  .signals span:nth-child(odd) { display:none; }
+  .signals span:nth-child(even) { border:1px solid #ffffff20; border-radius:18px; padding:4px 8px; }
+  .studio-top { padding:15px 20px; }
+}
+@media (max-width:460px) {
+  .layout { gap:18px; padding:20px 16px 30px; }
+  .intro h1 { font-size:clamp(27px,7vw,34px); }
+  .intro .eyebrow { font-size:9px; letter-spacing:.09em; }
+  .intro .lead { font-size:13px; }
+  .signals { gap:4px; font-size:10px; }
+  .signals span:nth-child(even) { padding:3px 6px; }
+  #screen { padding:20px 18px; }
+  .studio { border-radius:18px; }
+  .studio-foot { padding:14px 18px; }
+}

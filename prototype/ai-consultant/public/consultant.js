@@ -1,8 +1,8 @@
 const copy = {
   sk: {
     eyebrow: "AI PROJEKTOVÝ KONZULTANT / 01",
-    hero1: "VÁŠ WEB.",
-    hero2: "NOVÉ\nMOŽNOSTI.",
+    hero1: "Váš web.",
+    hero2: "Nové možnosti.",
     subtitle:
       "Zistite, čo môže váš web robiť lepšie. Získajte návrh digitálneho riešenia prispôsobený vášmu podnikaniu.",
     signal1: "Bez registrácie",
@@ -83,8 +83,8 @@ const copy = {
   },
   en: {
     eyebrow: "AI PROJECT CONSULTANT / 01",
-    hero1: "YOUR WEBSITE.",
-    hero2: "NEW\nPOSSIBILITIES.",
+    hero1: "Your website.",
+    hero2: "New possibilities.",
     subtitle:
       "Discover what your website could do better. Get a digital concept tailored to your business.",
     signal1: "No registration",

@@ -43,6 +43,14 @@ test("empty same-origin start stores only a date and fixed aggregate event", asy
   assert.deepEqual(rows(), [{day:today,kind:"funnel:start",calls:1}]);
   assert.deepEqual(writes, [[today, "funnel:start", 500]]);
 });
+test("Cloudflare empty POST body stream with content-length 0 is accepted", async () => {
+  const {env, rows} = setup();
+  const empty = req({body:new Uint8Array(0),headers:{"content-length":"0"}});
+  assert.notEqual(empty.body,null);
+  assert.equal((await handleFunnelStart(empty,env)).status,204);
+  assert.equal((await handleFunnelStart(req({body:"x",headers:{"content-length":"0"}}),env)).status,400);
+  assert.deepEqual(rows(), [{day:today,kind:"funnel:start",calls:1}]);
+});
 test("start cannot choose event, include identifiers, or use cross-origin requests", async () => {
   const {env, rows} = setup();
   for (const [request,status] of [

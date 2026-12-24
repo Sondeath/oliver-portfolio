@@ -45,8 +45,18 @@ export async function handleFunnelStart(request, env, privateAccess = false) {
   if (request.headers.get("origin") !== url.origin || (site && site !== "same-origin"))
     return reply(403);
   const length = request.headers.get("content-length");
-  if (url.search || request.body !== null || (length !== null && length !== "0"))
+  if (url.search || (length !== null && length !== "0") || (request.body !== null && length !== "0"))
     return reply(400);
+  // Workers supplies an empty ReadableStream for a browser POST with
+  // Content-Length: 0. Check the first chunk without buffering a payload.
+  if (request.body !== null) {
+    const reader = request.body.getReader();
+    try {
+      const { done, value } = await reader.read();
+      if (!done && value?.byteLength) return reply(400);
+    } catch { return reply(400); }
+    finally { await reader.cancel().catch(()=>{}); }
+  }
   await recordFunnel(env, "start", { privateAccess });
   // No counter value, cap status, or storage details are exposed to visitors.
   return reply(204);

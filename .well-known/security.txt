@@ -1,0 +1,4 @@
+Contact: mailto:libic.oliver@gmail.com
+Expires: 2027-12-01T00:00:00Z
+Canonical: https://oliverlibic.dev/.well-known/security.txt
+Preferred-Languages: sk, en

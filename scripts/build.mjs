@@ -54,6 +54,7 @@ const styleFiles = [
   ...((localConsultantPreview || consultantRelease) ? ["prototype/ai-consultant/portfolio-preview.css"] : []),
 ];
 const sourceFiles = [
+  ".well-known/security.txt",
   "favicon.ico",
   "favicon.svg",
   "assets/brand/main-logo-384.webp",

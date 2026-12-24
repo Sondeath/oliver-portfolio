@@ -19,6 +19,8 @@ export const consultantFiles = [
   "index.html",
   "consultant.css",
   "consultant.js",
+  "pricing.mjs",
+  "consultation-scope.mjs",
   "fonts/anton-regular.woff2",
   "fonts/inter-regular.woff2",
   "fonts/inter-medium.woff2",

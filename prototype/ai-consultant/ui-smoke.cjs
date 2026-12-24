@@ -51,13 +51,13 @@ const assert = require("node:assert/strict");
   await page.getByRole("button", { name: "Zobraziť môj návrh ↗" }).click();
   await page.locator("#mode-note").waitFor();
   assert.match(await page.locator("#mode-note").textContent(), /DEMO/);
-  assert.match(await page.locator("#price").textContent(), /2490/);
+  assert.match(await page.locator("#price").textContent(), /1 040 – 1 940/);
   await page.screenshot({
     path: "/tmp/oliver-consultant-result.png",
     fullPage: true,
   });
   await page
-    .getByRole("button", { name: "Poslať Oliverovi zadanie ↗" })
+    .getByRole("button", { name: "Odoslať dopyt ↗" })
     .click();
   await page.locator("input[autocomplete=name]").fill("Demo Person");
   await page.locator("input[type=email]").fill("demo@example.com");

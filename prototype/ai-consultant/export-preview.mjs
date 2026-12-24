@@ -1,3 +1,4 @@
+import { build } from "esbuild";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,8 @@ for (const asset of [
   const b = (await readFile(resolve(dir, "brand", asset))).toString("base64");
   html = html.replaceAll(`./brand/${asset}`, `data:image/webp;base64,${b}`);
 }
-const js = await read("consultant.js");
+const {outputFiles} = await build({entryPoints:[resolve(dir,"consultant.js")],bundle:true,format:"esm",write:false,legalComments:"none"});
+const js = outputFiles[0].text;
 html = html
   .replace(
     '<link rel="stylesheet" href="./consultant.css">',

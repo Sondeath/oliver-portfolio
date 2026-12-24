@@ -861,3 +861,14 @@ header.top { max-width:calc(1440px + 2 * clamp(16px,4.5vw,80px)); padding-inline
 .loading-elapsed { color:#c3a1f9; font-size:13px; font-variant-numeric:tabular-nums; }
 .loading-hint,.clarification { color:var(--muted); line-height:1.6; font-size:14px; }
 @media (prefers-reduced-motion:reduce) { .loading-bar span { animation:none; width:100%; opacity:.75; } }
+
+/* Adaptive question and the consultancy mini-proposal */
+.scope-question{padding:18px 20px;margin:12px 0 24px;border:1px solid rgba(169,118,255,.25);border-radius:14px;background:rgba(169,118,255,.045);min-width:0}
+.scope-kicker{font-size:.68rem;letter-spacing:.13em;color:var(--accent,#ac7bff);font-weight:600;margin-bottom:9px}
+.scope-question .field{margin:0;display:grid;gap:8px;line-height:1.55}.scope-question textarea{min-height:84px;resize:vertical;max-width:100%}.scope-question .small{margin:8px 0 0}
+.plan-phase{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;margin:19px 0 4px;color:var(--accent,#ac7bff);font-weight:600}.plan-phase.later{margin-top:24px;padding-top:16px;border-top:1px solid rgba(169,118,255,.2)}
+.implementation-phases{margin-top:20px;padding:20px;border:1px solid rgba(169,118,255,.18);background:rgba(169,118,255,.035);border-radius:12px}.implementation-phases h4{margin:0 0 9px;font-size:.95rem}.implementation-phases ol{list-style:none;padding:0;margin:0;display:grid;gap:6px;color:var(--muted,#aaa3b5);font-size:.85rem}
+@media (max-width:420px){.scope-question,.implementation-phases{padding:14px}.scope-question .field{font-size:.9rem}}
+.pricing-breakdown{margin:12px 0 8px;display:grid;gap:7px;max-width:100%}.price-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid rgba(169,118,255,.15);padding-top:8px;font-size:.84rem;line-height:1.45}.price-row span{min-width:0;overflow-wrap:anywhere}.price-row strong{font-family:inherit;font-weight:600;white-space:nowrap;color:var(--text,#eeeaf3)}.price-note{margin:6px 0 0;max-width:62ch}.pricing-breakdown .small{font-size:.77rem}
+.price .price-row span{font-size:.84rem;letter-spacing:0;color:var(--muted)}.price .price-row strong{font:600 .85rem/1.45 Inter,Arial,sans-serif;letter-spacing:0;color:var(--white,#eeeaf3)}
+@media (min-width:2300px){.price .price-row span,.price .price-row strong{font-size:1.05rem}}

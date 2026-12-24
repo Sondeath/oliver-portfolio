@@ -140,7 +140,7 @@ test("input enums strictly validated; customer budget has no effect on estimate"
   assert.equal(validateInput({ ...input, business: "x" }).business, "x");
   assert.throws(() => validateInput({ ...input, business: "x".repeat(801) }));
   assert.throws(() => validateInput({ ...input, business: 123 }));
-  assert.deepEqual(validateInput({ type:"website" }), {business:"",url:"",type:"website",goal:[],features:[],languages:"unknown",budget:"unknown",deadline:"unknown"});
+  assert.deepEqual(validateInput({ type:"website" }), {business:"",url:"",type:"website",goal:[],features:[],languages:"unknown",budget:"unknown",deadline:"unknown",scopeQuestion:"website",scopeAnswer:""});
 });
 test("same origin and verification required", async () => {
   const [e, f] = env({ action: "lead" });

@@ -1,3 +1,5 @@
+import { priceScope, estimatePrice, formatPriceRange, priceLabel, priceScopeNote } from "./pricing.mjs";
+import { scopeQuestion } from "./consultation-scope.mjs";
 const copy = {
   sk: {
     eyebrow: "AI PROJEKTOVÝ KONZULTANT / 01",
@@ -14,7 +16,7 @@ const copy = {
     prototype: "Izolovaný prototyp · bez ostrého odosielania",
     liveFooter: "Bezplatná AI konzultácia · kontaktné údaje až na konci",
     leadPrivacy: "Vaše meno, e-mail a zadanie použijem na vybavenie dopytu. Prevádzkovateľ: Oliver Libič. Po odoslaní sa uložia do oddelenej databázy Cloudflare v EÚ a doručia mi e-mailom. O prístup, opravu alebo vymazanie údajov môžete požiadať na libic.oliver@gmail.com.",
-    dataNotice: "Nevkladajte dôverné ani osobné údaje do opisu projektu. Na vytvorenie konceptu používame zadané odpovede a verejný obsah webu. Kontakt mi odovzdáte až po potvrdení.",
+    dataNotice: "Nevkladajte dôverné ani osobné údaje do opisu projektu. Na vytvorenie konceptu používame zadané odpovede a verejný obsah webu. Kontakt mi odovzdáte až po potvrdení. Používame anonymné denné súčty krokov bez identifikátorov návštevníkov.",
     demo: "KONCEPT / DEMO",
     live: "AI KONZULTÁCIA",
     startTitle: "Začnime vaším webom.",
@@ -35,6 +37,15 @@ const copy = {
     step4: "Akú investíciu plánujete?",
     step4sub: "Nepovinné. Pomôže nám to navrhnúť primeraný rozsah.",
     deadline: "Preferovaný termín",
+    scopeQuestionLabel: "UPRESNENIE PROJEKTU / NEPOVINNÉ",
+    scopeQuestionHint: "Pomôže pripraviť plán podľa vášho reálneho rozsahu. Pokojne preskočte.",
+    launchPhase: "01 / Potrebné na spustenie",
+    optionalPhase: "02 / Voliteľné vylepšenie neskôr",
+    optionalNote: "Rozšírenie podľa potreby, nie podmienka spustenia.",
+    phaseTitle: "Ako bude realizácia prebiehať",
+    phasePlan: "01 · Upresnenie rozsahu a obsahu",
+    phaseBuild: "02 · Návrh, vývoj a testovanie",
+    phaseLaunch: "03 · Spustenie a odovzdanie",
     next: "Pokračovať →",
     back: "← Späť",
     finish: "Zobraziť môj návrh ↗",
@@ -104,7 +115,7 @@ const copy = {
     prototype: "Isolated prototype · no real submissions",
     liveFooter: "Free AI consultation · contact details only at the end",
     leadPrivacy: "I use your name, email and brief to respond to your inquiry. Controller: Oliver Libič. After submission, they are stored in a separate Cloudflare EU database and emailed to me. You can request access, correction or deletion at libic.oliver@gmail.com.",
-    dataNotice: "Do not enter confidential or personal data in the project description. Your answers and public website content are used to generate a concept. Your contact details reach me only after you confirm.",
+    dataNotice: "Do not enter confidential or personal data in the project description. Your answers and public website content are used to generate a concept. Your contact details reach me only after you confirm. Anonymous daily step counts use no visitor identifiers.",
     demo: "CONCEPT / DEMO",
     live: "AI CONSULTATION",
     startTitle: "Let’s start with your website.",
@@ -124,6 +135,15 @@ const copy = {
     step4: "What investment do you have in mind?",
     step4sub: "Optional. This helps suggest a suitable scope.",
     deadline: "Preferred timeline",
+    scopeQuestionLabel: "PROJECT DETAILS / OPTIONAL",
+    scopeQuestionHint: "This helps tailor the plan to your actual scope. Feel free to skip.",
+    launchPhase: "01 / Required for launch",
+    optionalPhase: "02 / Optional, for a later phase",
+    optionalNote: "An extension if needed, not a launch requirement.",
+    phaseTitle: "How the project will run",
+    phasePlan: "01 · Confirm scope and content",
+    phaseBuild: "02 · Design, build and test",
+    phaseLaunch: "03 · Launch and handover",
     next: "Continue →",
     back: "← Back",
     finish: "Show my concept ↗",
@@ -230,11 +250,19 @@ let lang =
   widget = null,
   leadId = null,
   leadEmailStatus = "pending";
+let funnelStarted=false;
+function markFunnelStart(){
+  if(funnelStarted||config.mode!=="live"||config.privateSandbox)return;
+  funnelStarted=true;
+  fetch("./api/funnel-start",{method:"POST",credentials:"omit",cache:"no-store",mode:"same-origin",referrerPolicy:"no-referrer",keepalive:true}).catch(()=>{});
+}
 const fresh = () => ({
   url: "",
   type: "",
   goal: [],
   business: "",
+  scopeQuestion: "",
+  scopeAnswer: "",
   features: [],
   languages: "unknown",
   budget: "unknown",
@@ -410,6 +438,7 @@ function render() {
       buttons("type"),
       actions(() => {
         if (!state.type) return notify(t("choose"));
+        markFunnelStart();
         step++;
         render();
       }),
@@ -443,8 +472,13 @@ function render() {
       }),
     );
   } else if (step === 4) {
+    const q=scopeQuestion(state,lang);
+    if(state.scopeQuestion!==q.key){state.scopeQuestion=q.key;state.scopeAnswer="";}
+    const answer=el("textarea",{maxlength:500,placeholder:q.placeholder,oninput:e=>state.scopeAnswer=e.target.value});
+    answer.value=state.scopeAnswer;
     screen.append(
       ...title("step4", "step4sub"),
+      el("div",{class:"scope-question"},el("div",{class:"scope-kicker",text:t("scopeQuestionLabel")}),el("label",{class:"field"},q.label,answer),el("p",{class:"small",text:t("scopeQuestionHint")})),
       buttons("budget"),
       el("p", { class: "field", text: t("deadline") }),
       buttons("deadline"),
@@ -480,14 +514,23 @@ function render() {
       f.append(el("div", { class: "finding" }, el("strong",{text:item.title}),el("span",{text:item.evidence})));
     }
     $("#direction").textContent = out.direction;
-    const steps = out.steps?.length >= 3 ? out.steps : scopeSteps(state);
-    steps.forEach((item, index) => $("#scope-steps").append(
-      el("div", {class:"scope-step"}, el("span",{class:"scope-number",text:String(index+1).padStart(2,"0")}),
-        el("div",{},el("strong",{text:item.title}),el("p",{text:item.detail})))));
+    const steps = out.steps?.length === 4 ? out.steps : scopeSteps(state);
+    const scope = $("#scope-steps");
+    scope.append(el("h4",{class:"plan-phase",text:t("launchPhase")}));
+    steps.forEach((item, index) => {
+      if(index===3)scope.append(el("h4",{class:"plan-phase later",text:t("optionalPhase")}),el("p",{class:"small",text:t("optionalNote")}));
+      scope.append(el("div", {class:"scope-step"}, el("span",{class:"scope-number",text:String(index+1).padStart(2,"0")}),
+        el("div",{},el("strong",{text:item.title}),el("p",{text:item.detail}))));
+    });
+    scope.append(el("div",{class:"implementation-phases"},el("h4",{text:t("phaseTitle")}),el("ol",{},...["phasePlan","phaseBuild","phaseLaunch"].map(k=>el("li",{text:t(k)})))));
     if (out.clarification) {
       $("#scope-steps").after(el("h3",{text:t("clarification")}),el("p",{class:"clarification",text:out.clarification}));
     }
     $("#price").textContent = out.price;
+    const breakdown=el("div",{class:"pricing-breakdown"});
+    for(const item of priceScope(state).items)breakdown.append(el("div",{class:"price-row"},el("span",{text:priceLabel(item.key,lang)}),el("strong",{text:formatPriceRange(item)})));
+    breakdown.append(el("p",{class:"small price-note",text:priceScopeNote(lang)}));
+    $("#price").after(breakdown);
     $("#to-lead").onclick = () => {
       step = 6;
       render();
@@ -611,19 +654,7 @@ function render() {
   tr();
   screen.focus({ preventScroll: true });
 }
-function estimate() {
-  const base = {
-    website: [1990, 3490],
-    shop: [3490, 5990],
-    landing: [990, 1990],
-    app: [4990, 8990],
-  }[state.type] || [1990, 3490];
-  const extras =
-    (state.languages === "other" ? 1000 : state.languages === "en" ? 500 : 0) +
-    (state.features.includes("automation") ? 900 : 0) +
-    (state.features.includes("catalog") && state.type !== "shop" ? 700 : 0);
-  return `${base[0] + extras} – ${base[1] + extras} €`;
-}
+function estimate() { return estimatePrice(state); }
 function scopeSteps(data) {
   const local = (sk,en) => lang === "sk" ? sk : en;
   const item = (sk,en,desc,descEn) => ({title:local(sk,en),detail:local(desc,descEn)});
@@ -645,9 +676,13 @@ function scopeSteps(data) {
       item("Dáta a používateľské rozhranie","Data and interface","Navrhnúť dátový model a obrazovky pre najčastejšie úlohy vrátane chybových stavov.","Design the data model and screens for common tasks, including error states."),
       item("Overenie a prevádzka","Validation and operations","Otestovať roly, obnovu dát a celý proces na skúšobných záznamoch; potom spustiť pilot.","Test roles, data recovery and the complete workflow with synthetic records before a pilot.")],
   }[data.type] || [];
-  if (data.features.includes("automation")) base.push(item("Automatizácia až po overení procesu","Automation after workflow validation","Zmapovať zdroj údajov a cieľový systém; automatizovať opakovaný krok s kontrolou chýb a ručným náhradným postupom.","Map the source and destination; automate a repeated task with error handling and a manual fallback."));
-  else if (data.goal.includes("booking")) base.push(item("Rezervácie bez zbytočných krokov","Frictionless booking","Ukázať dostupnosť, vybrať termín, poslať potvrdenie a umožniť úpravu podľa pravidiel služby.","Show availability, select a slot, confirm the booking and allow changes according to policy."));
-  else if (data.languages === "en" || data.languages === "other") base.push(item("Jazykové verzie","Language versions","Rovnaká štruktúra obsahu pre každý jazyk, preložené formuláre a správne jazykové adresy.","Use matching content structure, translated forms and correct localized URLs."));
+  const requirements=[];
+  if(data.goal.includes("booking"))requirements.push(local("Rezervácie: dostupnosť, pravidlá termínov, potvrdenie a úprava rezervácie.","Booking: availability, booking rules, confirmation and rescheduling."));
+  if(data.features.includes("automation"))requirements.push(local("Automatizácia: zmapovať zdroj údajov, prepojenie a chybové stavy.","Automation: map source data, integration and failure handling."));
+  if(data.features.includes("catalog")&&data.type!=="shop")requirements.push(local("Katalóg: kategórie, polia a spôsob aktualizácie.","Catalog: categories, fields and update workflow."));
+  if(["en","other"].includes(data.languages))requirements.push(local("Jazykové verzie: rovnaká štruktúra a preložené formuláre.","Languages: matching structure and translated forms."));
+  if(requirements.length)base[2].detail += " "+requirements.join(" ");
+  base.push(item("Vyhodnotenie a ďalšie vylepšenia","Review and future improvements","Po spustení vyhodnotiť reálne používanie a podľa výsledkov doplniť užitočné rozšírenia.","After launch, review real usage and prioritize improvements based on the results."));
   return base.slice(0,4);
 }
 function fallback(mode = "demo") {
@@ -748,6 +783,7 @@ function brief() {
     state.url || (lang === "sk" ? "Nový web" : "New website"),
     label("type", state.type),
     `${lang === "sk" ? "Podnikanie" : "Business"}: ${state.business.trim() || t("notSpecified")}`,
+    ...(state.scopeAnswer ? [`${scopeQuestion(state,lang).label}: ${state.scopeAnswer}`] : []),
     `${lang === "sk" ? "Ciele" : "Goals"}: ${state.goal.map((x) => label("goal", x)).join(", ") || t("notSpecified")}`,
     `${lang === "sk" ? "Funkcie" : "Features"}: ${state.features.map((x) => label("features", x)).join(", ") || t("notSpecified")}`,
     `${t("languages")}: ${label("languages", state.languages)}`,
@@ -761,6 +797,7 @@ function brief() {
   ].join("\n");
 }
 function reset() {
+  funnelStarted=false;
   state = fresh();
   out = null;
   leadId = null;
@@ -829,6 +866,7 @@ if (location.protocol === "https:" || location.protocol === "http:")
     .then((x) => {
       if (x?.mode === "live" && typeof x.siteKey === "string") {
         config = x;
+        if(step>=2)markFunnelStart();
         tr();
         render();
       }

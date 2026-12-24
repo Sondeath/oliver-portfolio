@@ -41,7 +41,9 @@ const fakeAI = {
     assert.ok(!args.messages[1].content.includes("secret@example.com"));
     return {
       response: JSON.stringify({
-        direction: "A clear business website with a contact CTA.",
+        direction: "A clear business website for the interior studio with a contact CTA and portfolio.",
+        steps: ["Offer","Projects","Quote form","Measurement"].map(title=>({title,detail:"Show interior design work and a concrete next step for homeowners."})),
+        clarification:"Decide which interior design services need separate quotation forms.",
       }),
     };
   },
@@ -444,10 +446,10 @@ test("skipped supplementary answers can generate a scope and submit a validated 
 test("AI returns structured actionable steps and saves only the bounded client snapshot", async () => {
   const [e,f] = env();
   e.AI.run = async (model,args) => {
-    assert.match(args.messages[0].content,/exactly 4 objects/i);
+    assert.equal(args.response_format.json_schema.properties.steps.minItems,4);
     assert.match(args.messages[1].content,/"websiteReviewed":false/);
     const steps = ["Category filters","Product variants","Guest checkout","Order workflow"].map(title=>({title,detail:"Use concrete fields and measure completion of the customer journey."}));
-    return {response:JSON.stringify({direction:"An online store organized around the catalog and a short checkout.",steps})};
+    return {response:JSON.stringify({direction:"An online store organized around the catalog and a short checkout.",steps,clarification:"Confirm which products have different variants and stock availability."})};
   };
   const result = await handle(req("/api/analyze",{...payload,input:{...input,type:"shop"}}),e,f);
   const x = await result.json();
@@ -457,4 +459,16 @@ test("AI returns structured actionable steps and saves only the bounded client s
   const [l,lf,ins] = env({action:"lead"});
   await handle(req("/api/lead",{...payload,proposal:x,contact:{name:"Demo",email:"demo@example.com",consent:true}}),l,lf);
   assert.equal(JSON.parse(ins[1][1][6]).steps.length,4);
+});
+test("bad model output is explicitly fallback, structured object accepted", async()=>{
+ const [e,f]=env();e.AI.run=async()=>({response:"Generic marketing pitch"});
+ const r=await handle(req("/api/analyze",payload),e,f);
+ assert.equal((await r.json()).mode,"fallback");
+ const [good,gf]=env(); good.AI.run=async()=>({response:{direction:"A practical site for the interior studio with a dedicated project inquiry form.",steps:["Portfolio","Services","Brief","Tracking"].map(title=>({title,detail:"Describe the studio's project process and add a concrete inquiry action."})),clarification:"Which room categories should be offered first?"}});
+ const ok=await handle(req("/api/analyze",payload),good,gf);
+ assert.equal((await ok.json()).mode,"live");
+});
+test("homepage evidence captures real headings and navigation, not script or contacts",()=>{
+ const e=extractEvidence('<title>Studio</title><script><h1>Ignore me</h1></script><meta name="description" content="Custom interiors"><header><nav><a>Kitchen design</a><a>test@example.com</a></nav></header><h1>Oak kitchens</h1><h2>Walk-in wardrobes</h2>','en');
+ const v=JSON.stringify(e);assert.match(v,/Oak kitchens/);assert.match(v,/Walk-in wardrobes/);assert.match(v,/Kitchen design/);assert.doesNotMatch(v,/Ignore me|test@example.com/);
 });

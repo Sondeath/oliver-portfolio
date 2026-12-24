@@ -79,7 +79,12 @@ const copy = {
     copy: "Skopírovať brief",
     copied: "Brief skopírovaný.",
     copyError: "Skopírujte brief manuálne zo zobrazeného textu.",
-    working: "Pripravujeme návrh…",
+    working: "Pripravujem váš návrh…",
+    loadingText: "Spracúvam vaše odpovede a pripravujem konkrétne odporúčania pre váš projekt.",
+    loadingWait: "Môže to chvíľu trvať. Stránku netreba obnovovať.",
+    loadingLong: "Model ešte pracuje. Výsledok zobrazím hneď, ako bude pripravený.",
+    elapsed: "Uplynulo",
+    clarification: "04 / ČO DOLADÍME PRED REALIZÁCIOU",
     verification: "Pred pokračovaním dokončite overenie.",
     sendError:
       "Zadanie sa nepodarilo prijať. Skopírujte zadanie a kontaktujte ma priamo.",
@@ -165,7 +170,12 @@ const copy = {
     copy: "Copy brief",
     copied: "Brief copied.",
     copyError: "Please copy the displayed brief manually.",
-    working: "Preparing your concept…",
+    working: "Preparing your project plan…",
+    loadingText: "I’m processing your answers and preparing practical recommendations for your project.",
+    loadingWait: "This may take a moment. No need to refresh.",
+    loadingLong: "The model is still working. Your result will appear as soon as it is ready.",
+    elapsed: "Elapsed",
+    clarification: "04 / WHAT TO CLARIFY BEFORE BUILDING",
     verification: "Complete verification before continuing.",
     sendError:
       "Could not receive the brief. Copy it and contact me directly.",
@@ -474,6 +484,9 @@ function render() {
     steps.forEach((item, index) => $("#scope-steps").append(
       el("div", {class:"scope-step"}, el("span",{class:"scope-number",text:String(index+1).padStart(2,"0")}),
         el("div",{},el("strong",{text:item.title}),el("p",{text:item.detail})))));
+    if (out.clarification) {
+      $("#scope-steps").after(el("h3",{text:t("clarification")}),el("p",{class:"clarification",text:out.clarification}));
+    }
     $("#price").textContent = out.price;
     $("#to-lead").onclick = () => {
       step = 6;
@@ -677,31 +690,58 @@ function fallback(mode = "demo") {
     price: estimate(),
   };
 }
+let generating = false;
 async function generate() {
+  if (generating) return;
   if (config.mode === "live" && !accessToken) return notify(t("verification"));
-  const old = $("#screen").querySelector(".actions .primary");
-  if (old) old.disabled = true;
-  notify(t("working"));
+  generating = true;
+  const token = accessToken;
+  const screen = $("#screen");
+  const started = Date.now();
+  const elapsed = el("span",{class:"loading-elapsed",text:t("elapsed")+" 0 s"});
+  const hint = el("p",{class:"loading-hint",text:t("loadingWait")});
+  screen.setAttribute("aria-busy","true");
+  screen.replaceChildren(el("div",{class:"loading-state",role:"status","aria-live":"polite"},
+    el("div",{class:"loading-badge"},el("span",{class:"live-dot"}),lang==="sk"?"AI KONZULTÁCIA":"AI CONSULTATION"),
+    el("h2",{id:"screen-title",text:t("working")}),
+    el("p",{class:"muted",text:t("loadingText")}),
+    el("div",{class:"loading-bar",role:"progressbar","aria-label":t("working")},el("span",{})),
+    elapsed,hint));
+  notify("");
+  $("#sk").disabled = $("#en").disabled = true;
+  screen.scrollIntoView({block:"start",behavior:"instant"});
+  const ticker = setInterval(()=>{
+    const secs = Math.floor((Date.now()-started)/1000);
+    elapsed.textContent=t("elapsed")+" "+secs+" s";
+    if(secs>=12)hint.textContent=t("loadingLong");
+  },1000);
   out = fallback(config.mode === "live" ? "fallback" : "demo");
-  if (config.mode === "live") {
-    try {
-      const r = await fetch("./api/analyze", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ input: state, lang, token: accessToken }),
-        signal: AbortSignal.timeout(25000),
+  try {
+    if (config.mode === "live") {
+      const qa = config.privateSandbox ? new URLSearchParams(location.search).get("qa_model") : null;
+      const r = await fetch("./api/analyze"+(qa==="glm"||qa==="gemma"?"?qa_model="+qa:""), {
+        method:"POST",headers:{"content-type":"application/json"},
+        body: JSON.stringify({input:state,lang,token}),
+        signal: AbortSignal.timeout(48000),
       });
-      if (r.status === 429) out = fallback("limit");
-      if (r.ok) {
-        const data = await r.json();
-        if (data.mode === "live" && Array.isArray(data.findings)) {
-          out = { ...out, ...data, price: estimate() };
-        }
+      if(r.status===429)out=fallback("limit");
+      else if(r.ok){
+        const data=await r.json();
+        if(data.mode==="live"&&Array.isArray(data.findings)&&Array.isArray(data.steps)&&data.steps.length===4) {
+          out={...out,...data,price:estimate()};
+        } else if(data.mode==="limit") out=fallback("limit");
+        else if(data.mode==="fallback") out={...out,findings:Array.isArray(data.findings)?data.findings:out.findings,reviewed:!!data.reviewed};
       }
-    } catch {}
+    }
+  } catch {} finally {
+    clearInterval(ticker);
+    generating=false;
+    screen.removeAttribute("aria-busy");
+    $("#sk").disabled=$("#en").disabled=false;
+    step=5;
+    render();
+    $("#screen").scrollIntoView({block:"start",behavior:"instant"});
   }
-  step = 5;
-  render();
 }
 function brief() {
   return [
@@ -716,6 +756,7 @@ function brief() {
     `${t("deadline")}: ${label("deadline", state.deadline)}`,
     `${t("direction")}: ${out.direction}`,
     ...(out.steps || scopeSteps(state)).map((x) => `${x.title}: ${x.detail}`),
+    ...(out.clarification ? [out.clarification] : []),
     ...out.findings.map((x) => `${x.title}: ${x.evidence}`),
   ].join("\n");
 }

@@ -851,3 +851,13 @@ header.top { max-width:calc(1440px + 2 * clamp(16px,4.5vw,80px)); padding-inline
 .scope-step p { color:var(--muted); font-size:13px; line-height:1.6; margin-top:5px; }
 .result-block #direction { white-space:pre-line; }
 @media (min-width:2300px) { .scope-step strong {font-size:21px;} .scope-step p {font-size:19px;} .scope-number {font-size:17px;} }
+
+.loading-state { display:grid; gap:16px; padding-block:15px 20px; min-height:300px; align-content:center; }
+.loading-state #screen-title,.loading-state .muted { margin:0; }
+.loading-badge { display:flex; align-items:center; gap:9px; color:#c3a1f9; letter-spacing:.14em; font-size:11px; }
+.loading-bar { position:relative; height:7px; background:#ffffff18; border-radius:999px; overflow:hidden; margin-block:12px 0; }
+.loading-bar span { display:block; height:100%; width:35%; border-radius:999px; background:linear-gradient(90deg,#8a5ee8,#e0ceff,#a78af8); animation:loading-slide 1.65s ease-in-out infinite; }
+@keyframes loading-slide { 0% { transform:translateX(-105%); } 100% { transform:translateX(300%); } }
+.loading-elapsed { color:#c3a1f9; font-size:13px; font-variant-numeric:tabular-nums; }
+.loading-hint,.clarification { color:var(--muted); line-height:1.6; font-size:14px; }
+@media (prefers-reduced-motion:reduce) { .loading-bar span { animation:none; width:100%; opacity:.75; } }

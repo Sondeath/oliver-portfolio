@@ -44,7 +44,7 @@ export function makeSandbox(html, csp, portfolio = null) {
     if (!(await verifySandboxAccess(req))) return new Response("Private sandbox. Authentication required.",{status:403,headers:{"cache-control":"no-store"}});
     const p = new URL(req.url).pathname;
     const qaModel = new URL(req.url).searchParams.get("qa_model");
-    const privateEnv = {...env, ENABLE_LIVE:"true",SANDBOX_FIXED_REVIEW:"true",QA_MODEL:qaModel==="glm"?"glm":"gemma",EMAIL:undefined,RESEND_API_KEY:undefined,INQUIRY_FROM:"ai@ai-mail.oliverlibic.dev"};
+    const privateEnv = {...env, ENABLE_LIVE:"true",SANDBOX_FIXED_REVIEW:"true",QA_MODEL:qaModel==="glm"?"glm":qaModel==="gpt"?"gpt":"gemma",EMAIL:undefined,RESEND_API_KEY:undefined,INQUIRY_FROM:"ai@ai-mail.oliverlibic.dev"};
     if (p.startsWith("/api/")) return handle(req,privateEnv,fetch,true);
     if (req.method==="GET" && portfolio) {
       const home = portfolio.pages[p];

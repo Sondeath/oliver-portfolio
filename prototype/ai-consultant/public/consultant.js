@@ -719,7 +719,7 @@ async function generate() {
   try {
     if (config.mode === "live") {
       const qa = config.privateSandbox ? new URLSearchParams(location.search).get("qa_model") : null;
-      const r = await fetch("./api/analyze"+(qa==="glm"||qa==="gemma"?"?qa_model="+qa:""), {
+      const r = await fetch("./api/analyze"+(qa==="glm"||qa==="gemma"||qa==="gpt"?"?qa_model="+qa:""), {
         method:"POST",headers:{"content-type":"application/json"},
         body: JSON.stringify({input:state,lang,token}),
         signal: AbortSignal.timeout(48000),

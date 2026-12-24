@@ -441,3 +441,20 @@ test("skipped supplementary answers can generate a scope and submit a validated 
   assert.match(inserts[1][1][6], /unverified/);
   assert.doesNotMatch(inserts[1][1][6], /"hero"|"tagline"/);
 });
+test("AI returns structured actionable steps and saves only the bounded client snapshot", async () => {
+  const [e,f] = env();
+  e.AI.run = async (model,args) => {
+    assert.match(args.messages[0].content,/exactly 4 objects/i);
+    assert.match(args.messages[1].content,/"websiteReviewed":false/);
+    const steps = ["Category filters","Product variants","Guest checkout","Order workflow"].map(title=>({title,detail:"Use concrete fields and measure completion of the customer journey."}));
+    return {response:JSON.stringify({direction:"An online store organized around the catalog and a short checkout.",steps})};
+  };
+  const result = await handle(req("/api/analyze",{...payload,input:{...input,type:"shop"}}),e,f);
+  const x = await result.json();
+  assert.equal(x.steps.length,4);
+  assert.equal(x.steps[2].title,"Guest checkout");
+  assert.equal(x.reviewed,false);
+  const [l,lf,ins] = env({action:"lead"});
+  await handle(req("/api/lead",{...payload,proposal:x,contact:{name:"Demo",email:"demo@example.com",consent:true}}),l,lf);
+  assert.equal(JSON.parse(ins[1][1][6]).steps.length,4);
+});

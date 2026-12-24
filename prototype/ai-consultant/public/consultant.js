@@ -4,17 +4,17 @@ const copy = {
     hero1: "Váš web.",
     hero2: "Nové možnosti.",
     subtitle:
-      "Zistite, čo môže váš web robiť lepšie. Získajte návrh digitálneho riešenia prispôsobený vášmu podnikaniu.",
+      "Získajte konkrétny plán webu, odporúčané funkcie a orientačnú investíciu pre váš projekt.",
     signal1: "Bez registrácie",
     signal2: "Nezáväzný návrh",
     signal3: "Cca 2–3 minúty",
     studioLabel: "DIGITÁLNE ŠTÚDIO",
     private: "Kontaktné údaje až na konci. Žiadne záväzky.",
-    direct: "Napíšte Oliverovi ↗",
+    direct: "Kontaktujte ma ↗",
     prototype: "Izolovaný prototyp · bez ostrého odosielania",
     liveFooter: "Bezplatná AI konzultácia · kontaktné údaje až na konci",
-    leadPrivacy: "Oliver Libič použije vaše meno, e-mail a zadanie na vybavenie dopytu. Po odoslaní sa uložia do oddelenej databázy Cloudflare v EÚ a doručia e-mailom Oliverovi. O prístup, opravu alebo vymazanie údajov môžete požiadať na libic.oliver@gmail.com.",
-    dataNotice: "Nevkladajte dôverné ani osobné údaje do opisu projektu. Na vytvorenie konceptu používame zadané odpovede a verejný obsah webu. Kontakt odovzdáte Oliverovi až po potvrdení.",
+    leadPrivacy: "Vaše meno, e-mail a zadanie použijem na vybavenie dopytu. Prevádzkovateľ: Oliver Libič. Po odoslaní sa uložia do oddelenej databázy Cloudflare v EÚ a doručia mi e-mailom. O prístup, opravu alebo vymazanie údajov môžete požiadať na libic.oliver@gmail.com.",
+    dataNotice: "Nevkladajte dôverné ani osobné údaje do opisu projektu. Na vytvorenie konceptu používame zadané odpovede a verejný obsah webu. Kontakt mi odovzdáte až po potvrdení.",
     demo: "KONCEPT / DEMO",
     live: "AI KONZULTÁCIA",
     startTitle: "Začnime vaším webom.",
@@ -42,17 +42,20 @@ const copy = {
     notSpecified: "Nezadané",
     invalidURL: "Zadajte platnú verejnú HTTPS adresu.",
     resultsLabel: "VÁŠ PERSONALIZOVANÝ KONCEPT",
-    resultTitle: "Máme prvý návrh.",
+    resultTitle: "Odporúčaný plán pre váš web.",
     findings: "01 / ZISTENIA",
     direction: "02 / ODPORÚČANÉ RIEŠENIE",
+    steps: "03 / ČO KONKRÉTNE VYTVORIŤ",
+    context: "01 / VÝCHODISKÁ PROJEKTU",
+    nextReview: "Najprv si upresníme rozsah a priority; nejde o záväznú cenovú ponuku.",
     investment: "ORIENTAČNÁ INVESTÍCIA",
     nonbinding: "Odhad podľa rozsahu, nie záväzná ponuka.",
-    leadCTA: "Poslať Oliverovi zadanie ↗",
+    leadCTA: "Odoslať dopyt ↗",
     restart: "Začať odznova",
     demoNote:
       "DEMO: výsledok je ilustračný, zadaný web sa v tomto náhľade nekontroluje. Žiadne dáta neodosielame.",
     limitNote:
-      "Denný limit AI bol dosiahnutý. Stále môžete získať návrh z vašich odpovedí a poslať dopyt Oliverovi.",
+      "Denný limit AI bol dosiahnutý. Stále môžete získať návrh z vašich odpovedí a poslať mi dopyt.",
     unavailable:
       "AI analýza momentálne nie je dostupná. Pokračujeme návrhom založeným na vašich odpovediach, nie na kontrole webu.",
     consultNote: "AI návrh podľa vašich odpovedí; web nebol overený.",
@@ -63,14 +66,14 @@ const copy = {
     name: "Vaše meno",
     email: "Firemný email",
     consent:
-      "Súhlasím s odovzdaním zadania a kontaktu Oliverovi na účely odpovede.",
+      "Súhlasím s použitím zadania a kontaktných údajov na vybavenie môjho dopytu.",
     leadDemo: "V deme ostanú údaje iba v tomto prehliadači; nič sa neodosiela.",
     send: "Odoslať zadanie ↗",
     simulate: "Simulovať odoslanie ↗",
     done: "Zadanie je pripravené.",
     doneDemo: "Toto je ukážka. Nič nebolo odoslané ani uložené na serveri.",
     doneLive:
-      "Zadanie evidujeme. Poskytovateľ prijal notifikačný e-mail pre Olivera.",
+      "Dopyt je prijatý. Ozvem sa vám čo najskôr.",
     donePending:
       "Zadanie evidujeme, ale odoslanie notifikačného e-mailu zatiaľ nie je potvrdené.",
     copy: "Skopírovať brief",
@@ -79,24 +82,24 @@ const copy = {
     working: "Pripravujeme návrh…",
     verification: "Pred pokračovaním dokončite overenie.",
     sendError:
-      "Zadanie sa nepodarilo prijať. Skopírujte brief a napíšte Oliverovi priamo.",
+      "Zadanie sa nepodarilo prijať. Skopírujte zadanie a kontaktujte ma priamo.",
   },
   en: {
     eyebrow: "AI PROJECT CONSULTANT / 01",
     hero1: "Your website.",
     hero2: "New possibilities.",
     subtitle:
-      "Discover what your website could do better. Get a digital concept tailored to your business.",
+      "Get an actionable website plan, recommended features and an indicative investment for your project.",
     signal1: "No registration",
     signal2: "No commitment",
     signal3: "About 2–3 minutes",
     studioLabel: "DIGITAL STUDIO",
     private: "Contact details at the end. No obligations.",
-    direct: "Contact Oliver ↗",
+    direct: "Contact me ↗",
     prototype: "Isolated prototype · no real submissions",
     liveFooter: "Free AI consultation · contact details only at the end",
-    leadPrivacy: "Oliver Libič uses your name, email and brief to respond to your inquiry. After submission, they are stored in a separate Cloudflare EU database and sent to Oliver by email. You can request access, correction or deletion at libic.oliver@gmail.com.",
-    dataNotice: "Do not enter confidential or personal data in the project description. Your answers and public website content are used to generate a concept. Your contact is sent to Oliver only after your confirmation.",
+    leadPrivacy: "I use your name, email and brief to respond to your inquiry. Controller: Oliver Libič. After submission, they are stored in a separate Cloudflare EU database and emailed to me. You can request access, correction or deletion at libic.oliver@gmail.com.",
+    dataNotice: "Do not enter confidential or personal data in the project description. Your answers and public website content are used to generate a concept. Your contact details reach me only after you confirm.",
     demo: "CONCEPT / DEMO",
     live: "AI CONSULTATION",
     startTitle: "Let’s start with your website.",
@@ -123,17 +126,20 @@ const copy = {
     notSpecified: "Not specified",
     invalidURL: "Enter a valid public HTTPS address.",
     resultsLabel: "YOUR PERSONALIZED CONCEPT",
-    resultTitle: "Here is a starting point.",
+    resultTitle: "Your recommended website plan.",
     findings: "01 / FINDINGS",
     direction: "02 / RECOMMENDED SOLUTION",
+    steps: "03 / WHAT TO BUILD",
+    context: "01 / PROJECT CONTEXT",
+    nextReview: "We’ll first clarify the scope and priorities; this is not a binding quote.",
     investment: "ESTIMATED INVESTMENT",
     nonbinding: "Scope-based estimate, not a binding quote.",
-    leadCTA: "Send Oliver my brief ↗",
+    leadCTA: "Send inquiry ↗",
     restart: "Start over",
     demoNote:
       "DEMO: illustrative results, no real website analysis in this preview. Nothing is submitted.",
     limitNote:
-      "The daily AI limit has been reached. You can still get a scope-based concept and send Oliver your brief.",
+      "The daily AI limit has been reached. You can still get a scope-based concept and send me your brief.",
     unavailable:
       "AI analysis is unavailable. This concept uses your answers, not a website review.",
     consultNote:
@@ -145,7 +151,7 @@ const copy = {
     name: "Your name",
     email: "Business email",
     consent:
-      "I agree to send my brief and contact details to Oliver so he can respond.",
+      "I agree to the use of my brief and contact details to respond to my inquiry.",
     leadDemo:
       "In demo mode your information stays in this browser; nothing is sent.",
     send: "Submit my brief ↗",
@@ -153,7 +159,7 @@ const copy = {
     done: "Your brief is ready.",
     doneDemo: "This is a demo. Nothing was sent or saved to a server.",
     doneLive:
-      "Your brief is recorded; the email provider accepted the notification to Oliver.",
+      "Your inquiry has been received. I’ll be in touch as soon as possible.",
     donePending:
       "Your brief is recorded; the email notification is not yet confirmed.",
     copy: "Copy brief",
@@ -162,7 +168,7 @@ const copy = {
     working: "Preparing your concept…",
     verification: "Complete verification before continuing.",
     sendError:
-      "Could not receive the brief. Copy it and contact Oliver directly.",
+      "Could not receive the brief. Copy it and contact me directly.",
   },
 };
 const choices = {
@@ -454,16 +460,20 @@ function render() {
             : "demoNote",
     );
     const f = $("#findings");
-    for (const item of out.findings)
-      f.append(
-        el(
-          "div",
-          { class: "finding" },
-          el("strong", { text: item.title }),
-          el("span", { text: item.evidence }),
-        ),
-      );
+    if (!out.reviewed) {
+      $("#findings-label").removeAttribute("data-i");
+      $("#findings-label").textContent = t("context");
+      f.append(el("div", { class: "finding" },
+        el("strong", { text: label("type", state.type) }),
+        el("span", { text: [state.business.trim(), ...state.goal.map(x => label("goal",x)), ...state.features.map(x => label("features",x))].filter(Boolean).join(" · ") || (lang === "sk" ? "Doplňujúce požiadavky zatiaľ nie sú určené." : "Additional requirements have not been specified.") })));
+    } else for (const item of out.findings) {
+      f.append(el("div", { class: "finding" }, el("strong",{text:item.title}),el("span",{text:item.evidence})));
+    }
     $("#direction").textContent = out.direction;
+    const steps = out.steps?.length >= 3 ? out.steps : scopeSteps(state);
+    steps.forEach((item, index) => $("#scope-steps").append(
+      el("div", {class:"scope-step"}, el("span",{class:"scope-number",text:String(index+1).padStart(2,"0")}),
+        el("div",{},el("strong",{text:item.title}),el("p",{text:item.detail})))));
     $("#price").textContent = out.price;
     $("#to-lead").onclick = () => {
       step = 6;
@@ -601,6 +611,32 @@ function estimate() {
     (state.features.includes("catalog") && state.type !== "shop" ? 700 : 0);
   return `${base[0] + extras} – ${base[1] + extras} €`;
 }
+function scopeSteps(data) {
+  const local = (sk,en) => lang === "sk" ? sk : en;
+  const item = (sk,en,desc,descEn) => ({title:local(sk,en),detail:local(desc,descEn)});
+  const base = {
+    website: [
+      item("Domovská stránka a hlavná ponuka","Homepage and core offer","Hneď nad prehybom vysvetliť službu, pre koho je určená a zobraziť hlavný kontakt.","Above the fold, explain the service, audience and primary contact action."),
+      item("Služby a dôveryhodnosť","Services and credibility","Samostatné sekcie pre služby, referencie a často kladené otázky; každá smeruje na dopyt.","Create service, case study and FAQ sections, each with a path to inquiry."),
+      item("Meranie dopytov","Inquiry measurement","Jednoduchý kontaktný formulár s potvrdením a meraním úspešných odoslaní.","Use a concise inquiry form with confirmation and successful-submission tracking.")],
+    shop: [
+      item("Kategórie a vyhľadávanie","Categories and search","Prehľadné kategórie, filtre podľa vlastností produktov a mobilné vyhľadávanie; rozsah podľa katalógu.","Build clear categories, product-attribute filters and mobile search, sized to the catalog."),
+      item("Produkt a košík","Product and checkout","Detail s cenou, dostupnosťou, variantmi a dodaním; krátky nákup bez povinnej registrácie, ak platforma dovolí.","Show price, availability, variants and delivery on product pages; enable guest checkout if supported."),
+      item("Objednávky a analytika","Orders and analytics","Potvrdenie objednávky, jasné platby a doprava; merať pridania do košíka a dokončené objednávky.","Confirm orders, clarify payment and delivery, and track add-to-cart and completed orders.")],
+    landing: [
+      item("Jeden cieľ stránky","One page goal","Hero s konkrétnou ponukou, benefitom a jedným hlavným tlačidlom; bez zbytočnej navigácie.","Hero with a specific offer, benefit and one primary action, without distracting navigation."),
+      item("Dôkazy a odpovede","Proof and answers","Referencie, ukážka služby a odpovede na typické námietky pred formulárom.","Place testimonials, service examples and answers to common objections before the form."),
+      item("Dopyt a meranie","Inquiry and tracking","Krátky formulár a potvrdenie; merať kliky a odoslania podľa kanála kampane.","Short form and confirmation; track clicks and submissions by campaign channel.")],
+    app: [
+      item("MVP a používateľské roly","MVP and user roles","Zadefinovať jeden hlavný pracovný proces, vstupy, výstupy a oprávnenia pred vývojom.","Define one core workflow, inputs, outputs and access roles before development."),
+      item("Dáta a používateľské rozhranie","Data and interface","Navrhnúť dátový model a obrazovky pre najčastejšie úlohy vrátane chybových stavov.","Design the data model and screens for common tasks, including error states."),
+      item("Overenie a prevádzka","Validation and operations","Otestovať roly, obnovu dát a celý proces na skúšobných záznamoch; potom spustiť pilot.","Test roles, data recovery and the complete workflow with synthetic records before a pilot.")],
+  }[data.type] || [];
+  if (data.features.includes("automation")) base.push(item("Automatizácia až po overení procesu","Automation after workflow validation","Zmapovať zdroj údajov a cieľový systém; automatizovať opakovaný krok s kontrolou chýb a ručným náhradným postupom.","Map the source and destination; automate a repeated task with error handling and a manual fallback."));
+  else if (data.goal.includes("booking")) base.push(item("Rezervácie bez zbytočných krokov","Frictionless booking","Ukázať dostupnosť, vybrať termín, poslať potvrdenie a umožniť úpravu podľa pravidiel služby.","Show availability, select a slot, confirm the booking and allow changes according to policy."));
+  else if (data.languages === "en" || data.languages === "other") base.push(item("Jazykové verzie","Language versions","Rovnaká štruktúra obsahu pre každý jazyk, preložené formuláre a správne jazykové adresy.","Use matching content structure, translated forms and correct localized URLs."));
+  return base.slice(0,4);
+}
 function fallback(mode = "demo") {
   const isSk = lang === "sk",
     goal = state.goal.map((x) => label("goal", x)).join(", ");
@@ -637,6 +673,7 @@ function fallback(mode = "demo") {
     ].filter(Boolean).join(" · ") + ". " + (goal
       ? (isSk ? "Hlavný cieľ: " : "Primary goal: ") + goal + "."
       : (isSk ? "Rozsah a ciele doladíme spoločne." : "We will refine the scope and goals together.")),
+    steps: scopeSteps(state),
     price: estimate(),
   };
 }
@@ -678,6 +715,7 @@ function brief() {
     `${lang === "sk" ? "Rozpočet klienta" : "Client budget"}: ${label("budget", state.budget)}`,
     `${t("deadline")}: ${label("deadline", state.deadline)}`,
     `${t("direction")}: ${out.direction}`,
+    ...(out.steps || scopeSteps(state)).map((x) => `${x.title}: ${x.detail}`),
     ...out.findings.map((x) => `${x.title}: ${x.evidence}`),
   ].join("\n");
 }

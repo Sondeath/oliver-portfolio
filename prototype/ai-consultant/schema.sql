@@ -1,2 +1,4 @@
 CREATE TABLE IF NOT EXISTS daily_quota(day TEXT NOT NULL,kind TEXT NOT NULL,calls INTEGER NOT NULL CHECK(calls>=0),PRIMARY KEY(day,kind));
-CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY,created_at TEXT NOT NULL,name TEXT NOT NULL,email TEXT NOT NULL,lang TEXT NOT NULL,input_json TEXT NOT NULL,proposal_json TEXT,consent INTEGER NOT NULL CHECK(consent=1),email_status TEXT NOT NULL DEFAULT 'pending');
+CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY,created_at TEXT NOT NULL,name TEXT NOT NULL,email TEXT NOT NULL,lang TEXT NOT NULL,input_json TEXT NOT NULL,proposal_json TEXT,consent INTEGER NOT NULL CHECK(consent=1),email_status TEXT NOT NULL DEFAULT 'pending',email_delivery_state TEXT NOT NULL DEFAULT 'legacy',email_attempts INTEGER NOT NULL DEFAULT 0,email_next_attempt_at TEXT,email_lease_until TEXT,email_attempt_token TEXT,email_failure_code TEXT,email_provider_message_id TEXT);
+CREATE INDEX IF NOT EXISTS leads_email_due ON leads(email_delivery_state,email_next_attempt_at);
+CREATE INDEX IF NOT EXISTS leads_email_lease ON leads(email_delivery_state,email_lease_until);

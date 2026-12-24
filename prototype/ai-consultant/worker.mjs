@@ -1,3 +1,4 @@
+import { attemptLeadDelivery, classifyNativeError, publicDeliveryStatus, retryOneLead } from "./lead-delivery.mjs";
 import { handleFunnelStart, recordFunnel } from "./funnel.mjs";
 import { estimatePrice } from "./public/pricing.mjs";
 import { scopeQuestion } from "./public/consultation-scope.mjs";
@@ -470,81 +471,79 @@ async function recordLead(payload, input, env, network, privateAccess = false) {
   if (existing)
     return json({
       accepted: true,
-      emailStatus: existing.email_status || "pending",
+      emailStatus: publicDeliveryStatus(existing.email_status),
     });
   if (!(await takeQuota(env.LEADS, "lead", 30)))
     return json({ error: "daily_limit" }, 429);
+  const now=new Date().toISOString();
+  const canSend=!privateAccess && configuredEmail(env);
   const result = await env.LEADS.prepare(
-    "INSERT INTO leads(id,created_at,name,email,lang,input_json,proposal_json,consent,email_status) VALUES (?,?,?,?,?,?,?,1,?) ON CONFLICT(id) DO NOTHING",
+    "INSERT INTO leads(id,created_at,name,email,lang,input_json,proposal_json,consent,email_status,email_delivery_state,email_next_attempt_at) VALUES (?,?,?,?,?,?,?,1,?,?,?) ON CONFLICT(id) DO NOTHING",
   )
     .bind(
       id,
-      new Date().toISOString(),
+      now,
       c.name.trim(),
       c.email.trim(),
       payload.lang,
       JSON.stringify(input),
       JSON.stringify(preview),
       "pending",
+      canSend ? "queued" : "legacy",
+      canSend ? now : null,
     )
     .run();
   if (result.meta?.changes !== 1)
     return json({ accepted: true, emailStatus: "pending" });
   await recordFunnel(env,"inquiry",{privateAccess});
-  if (
-    (!env.EMAIL && !env.RESEND_API_KEY) ||
-    !isString(env.INQUIRY_FROM, 4, 190) ||
-    !/^[^\r\n<>@\s]+@[^\r\n<>@\s]+\.[^\r\n<>@\s]+$/.test(env.INQUIRY_FROM)
-  )
-    return json({ accepted: true, emailStatus: "pending" });
-  let emailStatus = "pending";
-  try {
-    if (env.EMAIL) {
-      // Prefer the provider configured for this Worker. No cross-provider retry.
-      const receipt = await env.EMAIL.send({
-        from: env.INQUIRY_FROM,
-        to: CONTACT_EMAIL,
-        replyTo: c.email.trim(),
-        subject: "Nový AI dopyt — " + input.type,
-        text: mailText(id, input, preview, c, payload.lang),
-      });
-      if (isString(receipt?.messageId, 1, 200))
-        emailStatus = "provider_accepted";
-    } else {
-      const m = {
-        from: env.INQUIRY_FROM,
-        to: [CONTACT_EMAIL],
-        reply_to: c.email.trim(),
-        subject: "Nový AI dopyt — " + input.type,
-        text: mailText(id, input, preview, c, payload.lang),
-      };
-      const r = await network("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + env.RESEND_API_KEY,
-          "content-type": "application/json",
-          "Idempotency-Key": id,
-        },
-        body: JSON.stringify(m),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (r.ok) {
-        const receipt = JSON.parse(await boundedBody(r, 15000));
-        if (isString(receipt.id, 1, 150)) emailStatus = "provider_accepted";
-      }
-    }
-  } catch {
-    /* keep saved lead and report delivery unconfirmed */
-  }
-  try {
-    await env.LEADS.prepare("UPDATE leads SET email_status=? WHERE id=?")
-      .bind(emailStatus, id)
-      .run();
-  } catch {
-    /* acceptance still returned, but storage status may lag */
-  }
+  if(!canSend) return json({ accepted: true, emailStatus: "pending" });
+  let emailStatus="pending";
+  // A durable lead remains accepted even if the notification mechanism fails.
+  try { emailStatus=await attemptLeadDelivery(env.LEADS,id,row=>sendLead(row,env,network)); }
+  catch { /* never resend automatically unless a known pre-send state is due */ }
   return json({ accepted: true, emailStatus });
 }
+function configuredEmail(env) {
+  return (env.EMAIL || env.RESEND_API_KEY) &&
+    isString(env.INQUIRY_FROM,4,190) &&
+    /^[^\r\n<>@\s]+@[^\r\n<>@\s]+\.[^\r\n<>@\s]+$/.test(env.INQUIRY_FROM);
+}
+async function sendLead(row,env,network,allowResend=true) {
+  const input=validateInput(JSON.parse(row.input_json));
+  const preview=JSON.parse(row.proposal_json || "null");
+  const c={name:row.name,email:row.email};
+  const subject="Nový AI dopyt — "+input.type;
+  const text=mailText(row.id,input,preview,c,row.lang);
+  if(env.EMAIL) {
+    try {
+      const receipt=await env.EMAIL.send({from:env.INQUIRY_FROM,to:CONTACT_EMAIL,replyTo:c.email,subject,text});
+      return {outcome:"accepted",receipt:receipt?.messageId};
+    } catch (error) { return classifyNativeError(error); }
+  }
+  // Existing initial-send fallback only; automatic retries never switch provider.
+  if(allowResend && env.RESEND_API_KEY) {
+    try {
+      const r=await network("https://api.resend.com/emails",{
+        method:"POST",
+        headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"content-type":"application/json","Idempotency-Key":row.id},
+        body:JSON.stringify({from:env.INQUIRY_FROM,to:[CONTACT_EMAIL],reply_to:c.email,subject,text}),
+        signal:AbortSignal.timeout(8000),
+      });
+      if(r.ok) {
+        const receipt=JSON.parse(await boundedBody(r,15000));
+        return {outcome:"accepted",receipt:receipt.id};
+      }
+    } catch { /* timeout or transport failure is ambiguous */ }
+  }
+  return {outcome:"review",code:"provider_outcome_unknown"};
+}
+// Production release entry points only; explicit feature flag and native binding.
+export async function runLeadRetry(env) {
+  if(env.ENABLE_LIVE!=="true" || env.EMAIL_RETRY_ENABLED!=="true" ||
+      !env.LEADS || !env.EMAIL || !configuredEmail(env)) return "disabled";
+  return retryOneLead(env.LEADS,row=>sendLead(row,env,fetch,false));
+}
+
 export async function handle(request, env, network = fetch, privateAccess = false) {
   const path = new URL(request.url).pathname;
   if (path === "/api/funnel-start") return handleFunnelStart(request,env,privateAccess);

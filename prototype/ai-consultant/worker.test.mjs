@@ -69,6 +69,12 @@ function env({ action = "analyze", quota = true, crawler = null } = {}) {
             bind(...args) {
               return {
                 async first() {
+                  if(sql.startsWith("SELECT id,name,email,lang,input_json,proposal_json,email_attempts FROM leads")){
+                    const insert=inserts.find(([q,a])=>q.includes("INSERT INTO leads") && a[0]===args[0]);
+                    if(!insert) return null;
+                    const a=insert[1];
+                    return {id:a[0],name:a[2],email:a[3],lang:a[4],input_json:a[5],proposal_json:a[6],email_attempts:1};
+                  }
                   return null;
                 },
                 async run() {
@@ -251,7 +257,8 @@ test("email notification only after durable lead, fixed recipient, and provider 
   });
   assert.equal(email, 1);
   assert.equal(calls(), 0);
-  assert.ok(inserts.some(([q]) => q.includes("UPDATE leads SET email_status")));
+  assert.ok(inserts.some(([q]) => q.includes("email_delivery_state='sending'")));
+  assert.ok(inserts.some(([q]) => q.includes("UPDATE leads SET email_delivery_state=?,email_status=?")));
 });
 test("mail provider failure keeps durable lead with pending status", async () => {
   const [e, , inserts] = env({ action: "lead" });

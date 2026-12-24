@@ -16,10 +16,10 @@ try {
   const hash=s=>"'sha256-"+createHash("sha256").update(s).digest("base64")+"'";
   const csp=["default-src 'none'","script-src "+hash(script)+" https://challenges.cloudflare.com","style-src "+hash(css)+" 'unsafe-inline'","font-src data:","img-src data: https://challenges.cloudflare.com","frame-src https://challenges.cloudflare.com","connect-src 'self' https://challenges.cloudflare.com","form-action 'none'","base-uri 'none'","frame-ancestors 'none'"].join("; ");
   const entry=resolve(dir,"entry.mjs");
-  const source=`import { handle } from ${JSON.stringify(resolve(here,"worker.mjs"))};
+  const source=`import { handle,runLeadRetry } from ${JSON.stringify(resolve(here,"worker.mjs"))};
 const html=${JSON.stringify(html)},csp=${JSON.stringify(csp)};
 const headers={"content-security-policy":csp,"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-robots-tag":"noindex, nofollow"};
-export default {async fetch(req,env){
+export default {async scheduled(_event,env){await runLeadRetry(env);},async fetch(req,env){
  const url=new URL(req.url);
  if(url.hostname!=="ai.oliverlibic.dev") return new Response("Not found",{status:404});
  if(!(env.ENABLE_LIVE==="true"&&env.AI&&env.LEADS&&env.EMAIL&&env.TURNSTILE_SITE_KEY&&env.TURNSTILE_SECRET_KEY&&env.RATE_LIMIT_SECRET?.length>=32))return new Response("AI consultant is not yet available.",{status:503,headers});

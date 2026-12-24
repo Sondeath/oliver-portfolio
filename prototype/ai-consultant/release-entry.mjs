@@ -1,4 +1,4 @@
-import { handle } from "./worker.mjs";
+import { handle,runLeadRetry } from "./worker.mjs";
 const hostname = "ai.oliverlibic.dev";
 const headers = {
   "content-security-policy": [
@@ -11,6 +11,7 @@ const headers = {
   "x-robots-tag":"noindex, nofollow",
 };
 export default {
+  async scheduled(_event,env) { await runLeadRetry(env); },
   async fetch(req,env) {
     const url=new URL(req.url);
     if(url.hostname!==hostname) return new Response("Not found",{status:404});

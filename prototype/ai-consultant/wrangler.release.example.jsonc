@@ -15,6 +15,7 @@
   ],
   "vars": {
     "ENABLE_LIVE": "false",
+    "EMAIL_RETRY_ENABLED": "false",
     "PUBLIC_REVIEW": "false",
     "INQUIRY_FROM": "ai@ai-mail.oliverlibic.dev"
   },

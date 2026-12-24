@@ -32,7 +32,7 @@ const text = {
   sk: {
     cta: "Získať návrh webu",
     intro: "Začnite krátkou AI konzultáciou. Zadanie doladíme spolu.",
-    title: 'VÁŠ WEB. NOVÉ MOŽNOSTI<span class="accent">.</span>',
+    title: 'Váš web. Nové možnosti<span class="accent">.</span>',
     kicker: "Máte v pláne nový web, aplikáciu alebo e-shop?",
     noteLabel: "Bez registrácie",
     note: "Zadajte adresu svojho webu alebo začnite od nuly. Získate personalizovaný návrh a nezáväzný odhad ešte predtým, než vyplníte kontaktné údaje.",
@@ -51,7 +51,7 @@ const text = {
     cta: "Get a website concept",
     intro:
       "Start with a short AI consultation. We’ll refine the brief together.",
-    title: 'YOUR WEBSITE. NEW POSSIBILITIES<span class="accent">.</span>',
+    title: 'Your website. New possibilities<span class="accent">.</span>',
     kicker: "Planning a website, web app or online store?",
     noteLabel: "No registration",
     note: "Enter a URL or start from scratch. Get a personalized concept and an indicative estimate before sharing your contact details.",
@@ -112,6 +112,28 @@ export function applyConsultantPreview(html, lang, page = "home", release = fals
     },
   );
   if (page === "home") {
+    // Match the consultant's human, editorial Inter hierarchy without changing the brand mark or page metadata.
+    const headings = lang === "sk" ? {
+      hero: ["Zanechajte", "odtlačok."],
+      work: 'Vybrané projekty<span class="accent">.</span>',
+      services: 'S čím vám pomôžem<span class="accent">?</span>',
+      process: 'Od návrhu po spustenie<span class="accent">.</span>',
+    } : {
+      hero: ["Make your", "mark."],
+      work: 'Selected work<span class="accent">.</span>',
+      services: 'How I can help<span class="accent">.</span>',
+      process: 'From concept to launch<span class="accent">.</span>',
+    };
+    let heroLine = 0;
+    html = html.replace(/(<span class="hero-line">)[^<]*(<\/span>)/g,
+      (all, before, after) => before + (headings.hero[heroLine++] ?? "") + after);
+    for (const id of ["work", "services", "process"]) {
+      html = html.replace(new RegExp('(<h2[^>]*id="' + id + '-title"[^>]*>)[\\s\\S]*?</h2>'),
+        (all, before) => before + headings[id] + "</h2>");
+    }
+    // Preserve a word boundary when the editorial line breaks become responsive.
+    html = html.replace(/(<h3[^>]*>)([^<]*)<br\s*\/?>([^<]*)(<span class="accent">)/g, "$1$2 $3$4");
+
     // Replace the decorative stage with the actual entry point, above the fold.
     html = html.replace(/<section class="hero"/, '<section class="hero consultant-hero"');
     html = html.replace(/<figure\s+class="hero-scene"[\s\S]*?<\/figure>/, `<aside class="consultant-hero-card" aria-labelledby="ai-hero-title"><div class="consultant-hero-meta"><span><i aria-hidden="true"></i> ${c.heroLabel}</span><span>01 / 04</span></div><div class="consultant-hero-body"><p class="consultant-hero-kicker">OLIVER LIBIČ · AI STUDIO</p><h2 id="ai-hero-title">${c.heroHeading}</h2><p>${c.heroDetail}</p><a class="consultant-hero-action" href="${target}">${c.existing}${arrow}</a><a class="consultant-hero-action secondary" href="${target}&amp;start=new">${c.newWeb}${arrow}</a></div><div class="consultant-hero-foot">${c.free}</div></aside>`);

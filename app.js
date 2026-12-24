@@ -239,6 +239,8 @@ for (const config of [
   { scene: document.querySelector(".services-flow"), fallback: ".services-aura-fallback", kind: "services" },
   { scene: document.querySelector(".contact-flow"), fallback: ".contact-aura-fallback", kind: "contact" },
 ]) {
+  // In the consultant studio theme, static surfaces replace the liquid canvases.
+  if (hero.classList.contains("consultant-hero")) break;
   const { scene: liquidScene } = config;
   const loader = new IntersectionObserver(async (entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;

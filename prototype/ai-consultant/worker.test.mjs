@@ -42,8 +42,6 @@ const fakeAI = {
     return {
       response: JSON.stringify({
         direction: "A clear business website with a contact CTA.",
-        hero: "Make room for new ideas.",
-        tagline: "Request a consultation.",
       }),
     };
   },
@@ -137,7 +135,10 @@ test("input enums strictly validated; customer budget has no effect on estimate"
   assert.equal(v.url, input.url);
   assert.equal(estimate(v), estimate({ ...v, budget: "8plus" }));
   assert.throws(() => validateInput({ ...input, goal: ["not-allowed"] }));
-  assert.throws(() => validateInput({ ...input, business: "x" }));
+  assert.equal(validateInput({ ...input, business: "x" }).business, "x");
+  assert.throws(() => validateInput({ ...input, business: "x".repeat(801) }));
+  assert.throws(() => validateInput({ ...input, business: 123 }));
+  assert.deepEqual(validateInput({ type:"website" }), {business:"",url:"",type:"website",goal:[],features:[],languages:"unknown",budget:"unknown",deadline:"unknown"});
 });
 test("same origin and verification required", async () => {
   const [e, f] = env({ action: "lead" });
@@ -197,8 +198,6 @@ test("lead not stored without consent; approved lead store does not invoke AI", 
       contact: { ...c, consent: true },
       proposal: {
         direction: "Scope",
-        hero: "Headline",
-        tagline: "Tagline",
         price: "1 €",
         findings: [],
       },
@@ -425,4 +424,20 @@ test("public review uses exactly one clean homepage HTTPS fetch; no redirects, s
   await assert.rejects(publicSiteEvidence("https://127.0.0.1/","en",async()=>assert.fail("private literal must not fetch")));
   assert.equal(await publicSiteEvidence("https://ai.oliverlibic.dev/","en",async()=>assert.fail("self-loop must not fetch")),null);
   assert.equal(await publicSiteEvidence("https://oliverlibic.dev/","en",async()=>assert.fail("same-zone must not fetch")),null);
+});
+test("skipped supplementary answers can generate a scope and submit a validated lead without a visual mockup", async () => {
+  const [a, af] = env({ action: "analyze" });
+  const sparse = { ...payload, input: {type:"website",business:"",goal:[],features:[],languages:"unknown",budget:"unknown",deadline:"unknown"} };
+  const response = await handle(req("/api/analyze", sparse), a, af);
+  assert.equal(response.status, 200);
+  const proposal = await response.json();
+  assert.ok(proposal.direction);
+  assert.equal("hero" in proposal, false);
+  assert.equal("tagline" in proposal, false);
+  const [l, lf, inserts] = env({ action:"lead" });
+  const received = await handle(req("/api/lead", {...sparse,proposal,contact:{name:"Demo",email:"demo@example.com",consent:true}}), l, lf);
+  assert.equal(received.status, 200);
+  assert.equal((await received.json()).accepted, true);
+  assert.match(inserts[1][1][6], /unverified/);
+  assert.doesNotMatch(inserts[1][1][6], /"hero"|"tagline"/);
 });

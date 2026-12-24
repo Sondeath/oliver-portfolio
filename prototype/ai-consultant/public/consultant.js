@@ -25,21 +25,21 @@ const copy = {
     step1: "Aký projekt plánujete?",
     step1sub: "Vyberte typ riešenia. Detaily doladíme spolu.",
     step2: "Čo má váš web dosiahnuť?",
-    step2sub: "Povedzte nám, čo je pre vás dôležité.",
-    business: "Čomu sa venujete a kto je váš zákazník?",
+    step2sub: "Doplňte len to, čo viete. Túto časť môžete preskočiť.",
+    business: "Čomu sa venujete a kto je váš zákazník? (nepovinné)",
     businessPlaceholder:
       "Napr. interiérové štúdio pre klientov, ktorí rekonštruujú bývanie…",
     step3: "Čo bude web potrebovať?",
-    step3sub: "Vyberte funkcie, ktoré dávajú zmysel.",
+    step3sub: "Vyberte funkcie, ktoré dávajú zmysel, alebo pokračujte bez výberu.",
     languages: "Jazyky webu",
     step4: "Akú investíciu plánujete?",
-    step4sub: "Nezáväzne. Pomôže nám to navrhnúť primeraný rozsah.",
+    step4sub: "Nepovinné. Pomôže nám to navrhnúť primeraný rozsah.",
     deadline: "Preferovaný termín",
     next: "Pokračovať →",
     back: "← Späť",
     finish: "Zobraziť môj návrh ↗",
     choose: "Vyberte aspoň jednu možnosť.",
-    required: "Doplňte krátke predstavenie podnikania.",
+    notSpecified: "Nezadané",
     invalidURL: "Zadajte platnú verejnú HTTPS adresu.",
     resultsLabel: "VÁŠ PERSONALIZOVANÝ KONCEPT",
     resultTitle: "Máme prvý návrh.",
@@ -58,8 +58,6 @@ const copy = {
     consultNote: "AI návrh podľa vašich odpovedí; web nebol overený.",
     liveNote:
       "Analýza dostupného verejného obsahu. Nehodnotíme vizuálnu kvalitu ani výkon bez merania.",
-    previewCaption: "Ilustračná náhľadová šablóna, nie záväzný dizajn.",
-    previewCta: "DOHODNÚŤ KONZULTÁCIU ↗",
     leadTitle: "Dajme návrhu reálnu podobu.",
     leadIntro: "Skontrolujte krátky brief a doplňte kontakt.",
     name: "Vaše meno",
@@ -82,8 +80,6 @@ const copy = {
     verification: "Pred pokračovaním dokončite overenie.",
     sendError:
       "Zadanie sa nepodarilo prijať. Skopírujte brief a napíšte Oliverovi priamo.",
-    demoName: "VÁŠ BIZNIS",
-    draftHero: "DIGITÁLNY KONCEPT",
   },
   en: {
     eyebrow: "AI PROJECT CONSULTANT / 01",
@@ -111,20 +107,20 @@ const copy = {
     step1: "What are you building?",
     step1sub: "Pick the type of project. We’ll refine the details together.",
     step2: "What should your website achieve?",
-    step2sub: "Tell us what matters to your business.",
-    business: "What do you do and who is your customer?",
+    step2sub: "Add only what you know. You may skip this step.",
+    business: "What do you do and who is your customer? (optional)",
     businessPlaceholder: "E.g. an interior studio helping homeowners renovate…",
     step3: "What does your website need?",
-    step3sub: "Choose the features that make sense.",
+    step3sub: "Choose the features that make sense, or continue without selecting any.",
     languages: "Website languages",
     step4: "What investment do you have in mind?",
-    step4sub: "No commitment. This helps suggest a suitable scope.",
+    step4sub: "Optional. This helps suggest a suitable scope.",
     deadline: "Preferred timeline",
     next: "Continue →",
     back: "← Back",
     finish: "Show my concept ↗",
     choose: "Choose at least one option.",
-    required: "Tell us briefly about your business.",
+    notSpecified: "Not specified",
     invalidURL: "Enter a valid public HTTPS address.",
     resultsLabel: "YOUR PERSONALIZED CONCEPT",
     resultTitle: "Here is a starting point.",
@@ -144,8 +140,6 @@ const copy = {
       "AI concept based on your answers; the website was not verified.",
     liveNote:
       "Based on available public content. Visual quality and speed were not measured.",
-    previewCaption: "Illustrative concept template, not an agreed design.",
-    previewCta: "BOOK A CONSULTATION ↗",
     leadTitle: "Let’s make the concept real.",
     leadIntro: "Review your brief and add your contact details.",
     name: "Your name",
@@ -169,8 +163,6 @@ const copy = {
     verification: "Complete verification before continuing.",
     sendError:
       "Could not receive the brief. Copy it and contact Oliver directly.",
-    demoName: "YOUR BUSINESS",
-    draftHero: "DIGITAL CONCEPT",
   },
 };
 const choices = {
@@ -197,6 +189,7 @@ const choices = {
     ["sk", "Slovenčina", "Slovak"],
     ["en", "Slovenčina + angličtina", "Slovak + English"],
     ["other", "Viac jazykov", "More languages"],
+    ["unknown", "Zatiaľ neviem", "Not sure yet"],
   ],
   budget: [
     ["under2", "Do 2 000 €", "Up to €2,000"],
@@ -209,6 +202,7 @@ const choices = {
     ["month", "Do mesiaca", "Within a month"],
     ["quarter", "1–3 mesiace", "1–3 months"],
     ["flex", "Flexibilný", "Flexible"],
+    ["unknown", "Zatiaľ neviem", "Not sure yet"],
   ],
 };
 let lang =
@@ -226,9 +220,9 @@ const fresh = () => ({
   goal: [],
   business: "",
   features: [],
-  languages: "sk",
+  languages: "unknown",
   budget: "unknown",
-  deadline: "flex",
+  deadline: "unknown",
 });
 let state = fresh();
 const $ = (s) => document.querySelector(s),
@@ -417,8 +411,6 @@ function render() {
         { maxlength: "800" },
       ),
       actions(() => {
-        if (!state.goal.length) return notify(t("choose"));
-        if (state.business.trim().length < 5) return notify(t("required"));
         step++;
         render();
       }),
@@ -430,7 +422,6 @@ function render() {
       el("p", { class: "field", text: t("languages") }),
       buttons("languages"),
       actions(() => {
-        if (!state.features.length) return notify(t("choose"));
         step++;
         render();
       }),
@@ -474,13 +465,6 @@ function render() {
       );
     $("#direction").textContent = out.direction;
     $("#price").textContent = out.price;
-    $(".concept-preview").dataset.theme = state.type;
-    $("#preview-brand").textContent = t("demoName");
-    $("#preview-label").textContent = t("draftHero");
-    $("#preview-title").textContent = out.hero;
-    $("#preview-text").textContent = out.tagline;
-    $("#preview-cta").textContent = t("previewCta");
-    $("#preview-caption").textContent = t("previewCaption");
     $("#to-lead").onclick = () => {
       step = 6;
       render();
@@ -646,26 +630,14 @@ function fallback(mode = "demo") {
   return {
     mode,
     findings,
-    direction: `${label("type", state.type)} · ${label("languages", state.languages)} · ${state.features.map((x) => label("features", x)).join(" · ")}. ${isSk ? "Hlavný cieľ" : "Primary goal"}: ${goal}.`,
+    direction: [
+      label("type", state.type),
+      state.languages !== "unknown" ? label("languages", state.languages) : "",
+      ...state.features.map(x => label("features", x)),
+    ].filter(Boolean).join(" · ") + ". " + (goal
+      ? (isSk ? "Hlavný cieľ: " : "Primary goal: ") + goal + "."
+      : (isSk ? "Rozsah a ciele doladíme spoločne." : "We will refine the scope and goals together.")),
     price: estimate(),
-    hero: state.goal.includes("sales")
-      ? isSk
-        ? "Produkty, ktoré chcete objaviť."
-        : "Products worth discovering."
-      : state.goal.includes("booking")
-        ? isSk
-          ? "Váš ďalší krok začína rezerváciou."
-          : "Your next step begins with a booking."
-        : state.goal.includes("brand")
-          ? isSk
-            ? "Váš príbeh. Výnimočný dojem."
-            : "Your story. A lasting impression."
-          : isSk
-            ? "Nápady, ktoré meníme na riešenia."
-            : "Ideas turned into solutions.",
-    tagline: isSk
-      ? "Digitálny priestor, ktorý pomáha premeniť záujem na ďalší krok."
-      : "A digital experience that turns interest into the next step.",
   };
 }
 async function generate() {
@@ -698,9 +670,9 @@ function brief() {
   return [
     state.url || (lang === "sk" ? "Nový web" : "New website"),
     label("type", state.type),
-    `${lang === "sk" ? "Podnikanie" : "Business"}: ${state.business}`,
-    `${lang === "sk" ? "Ciele" : "Goals"}: ${state.goal.map((x) => label("goal", x)).join(", ")}`,
-    `${lang === "sk" ? "Funkcie" : "Features"}: ${state.features.map((x) => label("features", x)).join(", ")}`,
+    `${lang === "sk" ? "Podnikanie" : "Business"}: ${state.business.trim() || t("notSpecified")}`,
+    `${lang === "sk" ? "Ciele" : "Goals"}: ${state.goal.map((x) => label("goal", x)).join(", ") || t("notSpecified")}`,
+    `${lang === "sk" ? "Funkcie" : "Features"}: ${state.features.map((x) => label("features", x)).join(", ") || t("notSpecified")}`,
     `${t("languages")}: ${label("languages", state.languages)}`,
     `${t("investment")}: ${out.price}`,
     `${lang === "sk" ? "Rozpočet klienta" : "Client budget"}: ${label("budget", state.budget)}`,

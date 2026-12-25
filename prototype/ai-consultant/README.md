@@ -46,3 +46,23 @@ Open http://127.0.0.1:8790/ (or `/en/`). The preview flag rejects every non-loop
 - Email Sending dashboard verified the fixed Gmail recipient and Free plan, but no available sending zone was shown. Do not upgrade or change production DNS/MX. Onboard only a separately approved existing domain/subdomain for sending; bind EMAIL to the verified address and restrict sender. Test synthetic lead, D1 row and inbox receipt before enabling a public flow.
 - Test the sixth invocation, global daily limit, consent, duplicate submission, unavailable AI/URL and failed delivery. Real arbitrary-domain review remains out of scope until secure egress is implemented and reviewed.
 - Cloudflare Email Sending documentation: https://developers.cloudflare.com/email-service/platform/pricing/ and https://developers.cloudflare.com/email-service/api/send-emails/workers-api/.
+
+### Existing-site multipage review (QA, Dec 25)
+
+The existing-site flow asks for one priority; notes are optional. The crawler reads
+a bounded homepage and up to four linked, same-origin public content pages.
+It skips queries, actions, private destinations, disallowed robots rules, and
+subpage redirects. It reports actual successful page count and partial HTML.
+The model is called only once per approved analysis. No image/visual, performance,
+or full-site claims are made. Existing-site pricing requires scope confirmation.
+
+Cloudflare Free QA ran the multipage implementation on the private sandbox:
+both languages returned real site-specific findings; some model responses needed
+prompt refinement. Cloudflare analytics reported successful requests with CPU
+above 10 ms (around 23–32 ms), so **do not deploy the direct multipage variant to
+production**. The proposed internal `review-pages-worker.mjs` isolates the root
+and each additional page into separate service-binding invocations. It has no
+public hostname, previews, routes, DB, email, secrets, or AI binding. Only use
+the existing `REVIEW_PAGES` service binding after deploying and measuring a
+private QA Worker with strict public fetch protections; existing production
+without the service remains homepage-only. No account plan upgrades.

@@ -534,3 +534,42 @@ test("existing flow uses real website findings, priority, optional note and exac
 });
 
 test("HTML entities are decoded before contact redaction and social labels are not contact actions",()=>{const r=extractEvidence('<html><title>Wood&#8211;Craft</title><body><h1>Oak &amp; ash</h1><p>Dates 5.12.2026 – 6.3.2027, email info&#64;example&#46;org, phone 0901 797 970.</p><a href="mailto:info@example.org">info&#64;example&#46;org</a><a href="/facebook">Facebook</a></body></html>',"en");const j=JSON.stringify(r);assert.match(j,/Wood–Craft/);assert.match(j,/5.12.2026/);assert.doesNotMatch(j,/info@example.org|0901 797 970|Facebook|&#64;/);assert.match(j,/Email/);});
+
+test("public crawl samples up to four distinct public content groups, never action URLs",async()=>{
+ const paths=[];
+ const root='<title>Furniture studio</title><body><h1>Oak furniture</h1>'+[
+ '/services','/products','/portfolio','/about','/contact','/products/logout','/products/delete','/products?token=hidden','/products/private','/products/%2Fadmin','/products/file.pdf','https://outside.example/products','/products/12345','/products#secret','/products/checkout','/products/subscribe','/products/%2E%2E/admin'
+ ].map(x=>'<a href="'+x+'">Read more</a>').join('')+'<a data-href="/pricing">Not a visible link</a></body>';
+ const r=await publicSiteEvidence("https://example.org/","en",async(url,opts)=>{
+   const path=new URL(url).pathname;paths.push(path);
+   assert.equal(new URL(url).origin,"https://example.org");assert.equal(opts.redirect,"manual");assert.equal(opts.method,"GET");assert.equal(new URL(url).search,"");
+   if(path==="/robots.txt")return new Response("User-agent: *\nDisallow: /portfolio\n",{headers:{"content-type":"text/plain"}});
+   return new Response(path==="/"?root:'<title>Page '+path+'</title><h1>Custom oak tables</h1><p>Family furniture workshop in Bratislava.</p>',{headers:{"content-type":"text/html"}});
+ });
+ assert.deepEqual(paths,["/","/robots.txt","/services","/products","/about"]);
+ assert.match(JSON.stringify(r),/homepage and 3 public subpages/);
+ assert.match(JSON.stringify(r),/custom oak tables/i);
+ assert.ok(r.some(x=>x.title==="Subpage: /products"));assert.ok(!r.some(x=>x.title==="Subpage: /portfolio"));
+});
+test("public crawl never follows subpage redirects or challenges; failures do not erase homepage",async()=>{
+ const seen=[];
+ const r=await publicSiteEvidence("https://example.org/","sk",async(url)=>{
+  const path=new URL(url).pathname;seen.push(path);
+  if(path==="/robots.txt")return new Response(null,{status:404});
+  if(path==="/services")return new Response(null,{status:302,headers:{location:"https://evil.example/"}});
+  if(path==="/products")return new Response("<title>Just a moment</title>",{headers:{"content-type":"text/html","cf-mitigated":"challenge"}});
+  return new Response('<title>Headline</title><a href="/services">Služby</a><a href="/products">Produkty</a>',{headers:{"content-type":"text/html"}});
+ });
+ assert.deepEqual(seen,["/","/robots.txt","/services","/products"]);
+ assert.match(JSON.stringify(r),/0 verejných podstránok/);
+ assert.match(JSON.stringify(r),/Headline/);
+});
+test("all optional pages are skipped if robots refuses or disallows them",async()=>{
+ for(const robots of [()=>new Response(null,{status:403}),()=>new Response("User-agent: *\nDisallow: /\n",{headers:{"content-type":"text/plain"}})]){
+  let count=0;
+  const r=await publicSiteEvidence("https://example.org/","en",async(url)=>{
+   count++;return url.endsWith("/robots.txt")?robots():new Response('<title>Home</title><a href="/services">Services</a>',{headers:{"content-type":"text/html"}});
+  });
+  assert.equal(count,2);assert.match(JSON.stringify(r),/homepage and 0 public subpages/);
+ }
+});

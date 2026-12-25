@@ -22,7 +22,19 @@ const copy = {
     startTitle: "Začnime vaším webom.",
     startText: "Zadajte jeho adresu, alebo spoločne navrhneme úplne nový web.",
     url: "Adresa vášho webu",
-    get: "Získať návrh webu ↗",
+    get: "Analyzovať môj web ↗",
+    existingTitle: "Čo chcete na webe zmeniť?",
+    existingSub: "Preskúmam verejne dostupný obsah vašej domovskej stránky. Stačí vybrať, čo chcete dosiahnuť.",
+    existingNotes: "Čo chcete zmeniť alebo zachovať? (nepovinné)",
+    existingPlaceholder: "Napr. zastaraný dizajn, málo dopytov, zachovať referencie…",
+    existingFinish: "Zanalyzovať web ↗",
+    existingLoading: "Načítavam verejný obsah stránky a pripravujem odporúčania podľa vašej priority.",
+    existingResult: "Analýza vášho webu.",
+    reviewFallbackNote: "Načítali sme verejné HTML. AI návrh sa nepodarilo vygenerovať; pozrite si overiteľné zistenia a všeobecné návrhy.",
+    strengths: "Čo je dobré",
+    opportunities: "Čo sa oplatí zlepšiť",
+    observed: "Čo som našiel na webe",
+    existingPriceNote: "Cena závisí od počtu stránok, aktuálneho systému a reálneho rozsahu zmien. Určím ju po upresnení, nie odhadom naslepo.",
     noWeb: "Zatiaľ nemám web",
     step1: "Aký projekt plánujete?",
     step1sub: "Vyberte typ riešenia. Detaily doladíme spolu.",
@@ -56,7 +68,7 @@ const copy = {
     resultTitle: "Odporúčaný plán pre váš web.",
     findings: "01 / ZISTENIA",
     direction: "02 / ODPORÚČANÉ RIEŠENIE",
-    steps: "03 / ČO KONKRÉTNE VYTVORIŤ",
+    steps: "03 / KONKRÉTNE ODPORÚČANIA",
     context: "01 / VÝCHODISKÁ PROJEKTU",
     nextReview: "Najprv si upresníme rozsah a priority; nejde o záväznú cenovú ponuku.",
     investment: "ORIENTAČNÁ INVESTÍCIA",
@@ -69,7 +81,8 @@ const copy = {
       "Denný limit AI bol dosiahnutý. Stále môžete získať návrh z vašich odpovedí a poslať mi dopyt.",
     unavailable:
       "AI analýza momentálne nie je dostupná. Pokračujeme návrhom založeným na vašich odpovediach, nie na kontrole webu.",
-    consultNote: "AI návrh podľa vašich odpovedí; web nebol overený.",
+    consultNote: "Web sa nepodarilo overiť. Odporúčanie vychádza z vášho zadania, nie z kontroly stránky.",
+    newConsultNote: "AI návrh nového webu podľa zadaných požiadaviek.",
     liveNote:
       "Analýza dostupného verejného obsahu. Nehodnotíme vizuálnu kvalitu ani výkon bez merania.",
     leadTitle: "Dajme návrhu reálnu podobu.",
@@ -121,7 +134,19 @@ const copy = {
     startTitle: "Let’s start with your website.",
     startText: "Enter its address, or let’s design a new one together.",
     url: "Website address",
-    get: "Get my website concept ↗",
+    get: "Analyze my website ↗",
+    existingTitle: "What would you like to change?",
+    existingSub: "I’ll inspect the public content of your homepage. Just choose your priority.",
+    existingNotes: "What should change or stay? (optional)",
+    existingPlaceholder: "E.g. outdated design, few inquiries, keep case studies…",
+    existingFinish: "Analyze website ↗",
+    existingLoading: "I’m reading the public homepage content and preparing recommendations around your priority.",
+    existingResult: "Your website analysis.",
+    reviewFallbackNote: "We retrieved the public HTML. AI recommendations could not be generated; here are observable findings and general suggestions.",
+    strengths: "What’s working",
+    opportunities: "What could be improved",
+    observed: "What I found on the site",
+    existingPriceNote: "The cost depends on page count, existing software and the scope of changes. I’ll estimate it after clarifying the scope, not guess.",
     noWeb: "I don’t have a website yet",
     step1: "What are you building?",
     step1sub: "Pick the type of project. We’ll refine the details together.",
@@ -154,7 +179,7 @@ const copy = {
     resultTitle: "Your recommended website plan.",
     findings: "01 / FINDINGS",
     direction: "02 / RECOMMENDED SOLUTION",
-    steps: "03 / WHAT TO BUILD",
+    steps: "03 / SPECIFIC RECOMMENDATIONS",
     context: "01 / PROJECT CONTEXT",
     nextReview: "We’ll first clarify the scope and priorities; this is not a binding quote.",
     investment: "ESTIMATED INVESTMENT",
@@ -202,6 +227,12 @@ const copy = {
   },
 };
 const choices = {
+  reviewIntent: [
+    ["design", "Vizuálny redesign", "Visual redesign"],
+    ["rebuild", "Kompletná prerábka webu", "Complete website rebuild"],
+    ["improve", "Vylepšenie funkcií alebo dopytov", "Improve functionality or inquiries"],
+    ["review", "Nechám si poradiť", "Help me decide"],
+  ],
   type: [
     ["website", "Firemný web", "Business website"],
     ["shop", "E-shop", "Online store"],
@@ -259,6 +290,7 @@ function markFunnelStart(){
 const fresh = () => ({
   url: "",
   type: "",
+  reviewIntent: "",
   goal: [],
   business: "",
   scopeQuestion: "",
@@ -374,9 +406,9 @@ function render() {
   widget = null;
   const screen = $("#screen");
   screen.replaceChildren();
-  $("#progress-label").textContent =
-    step === 0 ? "00 / 04" : step <= 4 ? `0${step} / 04` : "04 / 04";
-  $(".progress").dataset.step = String(Math.min(step, 4));
+  const existing = !!state.url;
+  $("#progress-label").textContent = existing && step > 0 ? "01 / 01" : step === 0 ? "00 / 04" : step <= 4 ? `0${step} / 04` : "04 / 04";
+  $(".progress").dataset.step = String(existing && step > 0 ? 4 : Math.min(step, 4));
   if (step === 0) {
     const input = field(
       "url",
@@ -398,10 +430,12 @@ function render() {
           !p.hostname.includes(".") ||
           p.hostname.includes(":") ||
           p.port ||
-          /^\d+\.\d+\.\d+\.\d+$/.test(p.hostname)
+          /^\d+\.\d+\.\d+\.\d+$/.test(p.hostname) ||
+          /(^|\.)(localhost|local|internal|lan|home|invalid|test|onion|arpa|workers\.dev|pages\.dev|cloudflareaccess\.com)$/i.test(p.hostname) || p.hostname.endsWith(".")
         )
           throw 0;
-        state.url = p.href;
+        const url = p.origin + "/";
+        state = {...fresh(), url, type:"website"};
         step = 1;
         render();
       } catch {
@@ -424,6 +458,7 @@ function render() {
         button(
           t("noWeb"),
           () => {
+            if (state.url) state = fresh();
             state.url = "";
             step = 1;
             render();
@@ -432,6 +467,25 @@ function render() {
         ),
       ),
     );
+  } else if (step === 1 && state.url) {
+    screen.append(
+      ...title("existingTitle", "existingSub"),
+      buttons("reviewIntent"),
+      field("existingNotes", "textarea", t("existingPlaceholder"),state.business,v=>state.business=v,{maxlength:"800"})
+    );
+    if(config.mode==="live") {
+      screen.append(el("p",{class:"small",text:t("dataNotice")}),el("div",{class:"challenge",id:"challenge"}));
+    }
+    screen.append(el("div",{class:"actions"},
+      button(t("back"),()=>{step=0;render()},"secondary"),
+      button(t("existingFinish"),()=>{
+        if(!state.reviewIntent)return notify(t("choose"));
+        state.type="website";
+        markFunnelStart();
+        generate();
+      })
+    ));
+    if(config.mode==="live") mountChallenge("analyze");
   } else if (step === 1) {
     screen.append(
       ...title("step1", "step1sub"),
@@ -492,15 +546,16 @@ function render() {
   } else if (step === 5) {
     screen.append($("#result-template").content.cloneNode(true));
     tr(screen);
+    if(state.url && state.reviewIntent) { $("#screen-title").removeAttribute("data-i"); $("#screen-title").textContent=t("existingResult"); }
     $("#mode-note").textContent = t(
       out.mode === "live"
         ? out.reviewed
           ? "liveNote"
-          : "consultNote"
+          : state.url ? "consultNote" : "newConsultNote"
         : out.mode === "limit"
           ? "limitNote"
           : out.mode === "fallback"
-            ? "unavailable"
+            ? out.reviewed ? "reviewFallbackNote" : "unavailable"
             : "demoNote",
     );
     const f = $("#findings");
@@ -508,10 +563,16 @@ function render() {
       $("#findings-label").removeAttribute("data-i");
       $("#findings-label").textContent = t("context");
       f.append(el("div", { class: "finding" },
-        el("strong", { text: label("type", state.type) }),
+        el("strong", { text: state.reviewIntent ? label("reviewIntent",state.reviewIntent) : label("type", state.type) }),
         el("span", { text: [state.business.trim(), ...state.goal.map(x => label("goal",x)), ...state.features.map(x => label("features",x))].filter(Boolean).join(" · ") || (lang === "sk" ? "Doplňujúce požiadavky zatiaľ nie sú určené." : "Additional requirements have not been specified.") })));
-    } else for (const item of out.findings) {
-      f.append(el("div", { class: "finding" }, el("strong",{text:item.title}),el("span",{text:item.evidence})));
+    } else {
+      const groups=[["strength","strengths"],["opportunity","opportunities"],["observation","observed"]];
+      for(const [kind,key] of groups) {
+        const list=out.findings.filter(x=>(x.kind||"observation")===kind);
+        if(!list.length)continue;
+        if(state.reviewIntent) f.append(el("h4",{class:"plan-phase",text:t(key)}));
+        for(const item of list)f.append(el("div",{class:"finding"},el("strong",{text:item.title}),el("span",{text:item.evidence})));
+      }
     }
     $("#direction").textContent = out.direction;
     const steps = out.steps?.length === 4 ? out.steps : scopeSteps(state);
@@ -529,7 +590,7 @@ function render() {
     $("#price").textContent = out.price;
     const breakdown=el("div",{class:"pricing-breakdown"});
     for(const item of priceScope(state).items)breakdown.append(el("div",{class:"price-row"},el("span",{text:priceLabel(item.key,lang)}),el("strong",{text:formatPriceRange(item)})));
-    breakdown.append(el("p",{class:"small price-note",text:priceScopeNote(lang)}));
+    breakdown.append(el("p",{class:"small price-note",text:state.reviewIntent?t("existingPriceNote"):priceScopeNote(lang)}));
     $("#price").after(breakdown);
     $("#to-lead").onclick = () => {
       step = 6;
@@ -654,10 +715,22 @@ function render() {
   tr();
   screen.focus({ preventScroll: true });
 }
-function estimate() { return estimatePrice(state); }
+function estimate() { return estimatePrice(state,lang); }
 function scopeSteps(data) {
   const local = (sk,en) => lang === "sk" ? sk : en;
   const item = (sk,en,desc,descEn) => ({title:local(sk,en),detail:local(desc,descEn)});
+  if(data.reviewIntent){
+    const first=data.reviewIntent==="design"
+      ? item("Zachovať funkcie, upraviť vzhľad","Keep functionality, refresh design","Spoločne určiť, čo má zostať; pripraviť nový vizuálny smer pre už existujúce stránky.","Agree what must stay, then design a refreshed visual direction for existing pages.")
+      : data.reviewIntent==="rebuild"
+      ? item("Inventúra a migrácia","Inventory and migration","Pred prerábkou zmapovať existujúce stránky, funkcie, odkazy a obsah, ktorý treba zachovať.","Map existing pages, functions, URLs and content that must survive before rebuilding.")
+      : item("Overenie priorít","Confirm priorities","Overiť hlavný cieľ, cesty návštevníkov a existujúce funkcie pred rozhodnutím o zmene.","Confirm the main goal, customer journeys and current functionality before deciding what to change.");
+    return [first,
+      item("Konkrétne návrhy úprav","Targeted improvement plan","Podľa verejného obsahu a vašej priority určiť konkrétne sekcie a kroky; nevymýšľať nedostatky webu.","Use publicly available content and your priority to define specific changes; avoid inventing defects."),
+      item("Otestovať a zachovať fungujúce prvky","Test and preserve existing features","Pred nasadením overiť mobil, dôležité odkazy, kontakt, existujúce funkcie a zachovanie URL.","Before launch verify mobile layout, key links, contact, existing functionality and URL continuity."),
+      item("Voliteľné rozšírenia","Optional improvements","Po overení výsledkov rozhodnúť, či majú zmysel ďalšie funkcie.","After validation, decide whether any additional features are worthwhile.")
+    ];
+  }
   const base = {
     website: [
       item("Domovská stránka a hlavná ponuka","Homepage and core offer","Hneď nad prehybom vysvetliť službu, pre koho je určená a zobraziť hlavný kontakt.","Above the fold, explain the service, audience and primary contact action."),
@@ -715,7 +788,7 @@ function fallback(mode = "demo") {
     mode,
     findings,
     direction: [
-      label("type", state.type),
+      state.reviewIntent ? label("reviewIntent",state.reviewIntent) : label("type", state.type),
       state.languages !== "unknown" ? label("languages", state.languages) : "",
       ...state.features.map(x => label("features", x)),
     ].filter(Boolean).join(" · ") + ". " + (goal
@@ -739,7 +812,7 @@ async function generate() {
   screen.replaceChildren(el("div",{class:"loading-state",role:"status","aria-live":"polite"},
     el("div",{class:"loading-badge"},el("span",{class:"live-dot"}),lang==="sk"?"AI KONZULTÁCIA":"AI CONSULTATION"),
     el("h2",{id:"screen-title",text:t("working")}),
-    el("p",{class:"muted",text:t("loadingText")}),
+    el("p",{class:"muted",text:t(state.reviewIntent?"existingLoading":"loadingText")}),
     el("div",{class:"loading-bar",role:"progressbar","aria-label":t("working")},el("span",{})),
     elapsed,hint));
   notify("");
@@ -781,15 +854,17 @@ async function generate() {
 function brief() {
   return [
     state.url || (lang === "sk" ? "Nový web" : "New website"),
-    label("type", state.type),
-    `${lang === "sk" ? "Podnikanie" : "Business"}: ${state.business.trim() || t("notSpecified")}`,
+    state.reviewIntent ? label("reviewIntent",state.reviewIntent) : label("type", state.type),
+    `${state.reviewIntent?t("existingNotes"):(lang === "sk" ? "Podnikanie" : "Business")}: ${state.business.trim() || t("notSpecified")}`,
     ...(state.scopeAnswer ? [`${scopeQuestion(state,lang).label}: ${state.scopeAnswer}`] : []),
-    `${lang === "sk" ? "Ciele" : "Goals"}: ${state.goal.map((x) => label("goal", x)).join(", ") || t("notSpecified")}`,
-    `${lang === "sk" ? "Funkcie" : "Features"}: ${state.features.map((x) => label("features", x)).join(", ") || t("notSpecified")}`,
-    `${t("languages")}: ${label("languages", state.languages)}`,
+    ...(!state.reviewIntent ? [
+      `${lang === "sk" ? "Ciele" : "Goals"}: ${state.goal.map((x) => label("goal", x)).join(", ") || t("notSpecified")}`,
+      `${lang === "sk" ? "Funkcie" : "Features"}: ${state.features.map((x) => label("features", x)).join(", ") || t("notSpecified")}`,
+      `${t("languages")}: ${label("languages", state.languages)}`,
+      `${lang === "sk" ? "Rozpočet klienta" : "Client budget"}: ${label("budget", state.budget)}`,
+      `${t("deadline")}: ${label("deadline", state.deadline)}`
+    ]:[]),
     `${t("investment")}: ${out.price}`,
-    `${lang === "sk" ? "Rozpočet klienta" : "Client budget"}: ${label("budget", state.budget)}`,
-    `${t("deadline")}: ${label("deadline", state.deadline)}`,
     `${t("direction")}: ${out.direction}`,
     ...(out.steps || scopeSteps(state)).map((x) => `${x.title}: ${x.detail}`),
     ...(out.clarification ? [out.clarification] : []),
@@ -866,7 +941,7 @@ if (location.protocol === "https:" || location.protocol === "http:")
     .then((x) => {
       if (x?.mode === "live" && typeof x.siteKey === "string") {
         config = x;
-        if(step>=2)markFunnelStart();
+        if(step>=2 || (step===1 && state.reviewIntent))markFunnelStart();
         tr();
         render();
       }

@@ -61,3 +61,5 @@ test("line items have bilingual labels and honest scope caveats", async()=>{
   assert.match(priceScopeNote("en"),/custom integrations/);
   assert.match(priceScopeNote("sk"),/integrácie na mieru/);
 });
+
+test("existing changes never imply a priced basic business website without verified project scope",()=>{const v={url:"https://example.org/",reviewIntent:"design",type:"website",budget:"8plus"};assert.equal(priceScope(v).deferred,true);assert.equal(estimatePrice(v,"en"),"After scope confirmation");assert.equal(estimatePrice({type:"website"}),"790 – 1 490 €")});

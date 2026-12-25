@@ -37,7 +37,7 @@ const questions = {
 export function scopeQuestion(input, lang='sk') {
   const goals=Array.isArray(input?.goal)?input.goal:[];
   const features=Array.isArray(input?.features)?input.features:[];
-  const key=input?.type==='shop'?'shop':input?.type==='app'?'app':goals.includes('booking')?'booking':features.includes('automation')?'automation':features.includes('catalog')?'catalog':input?.type==='landing'?'landing':input?.url?'existing':'website';
+  const key=input?.url && input?.reviewIntent ?'existing':input?.type==='shop'?'shop':input?.type==='app'?'app':goals.includes('booking')?'booking':features.includes('automation')?'automation':features.includes('catalog')?'catalog':input?.type==='landing'?'landing':input?.url?'existing':'website';
   const [label,placeholder]=questions[key][lang==='en'?'en':'sk'];
   return {key,label,placeholder};
 }

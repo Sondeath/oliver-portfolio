@@ -18,6 +18,7 @@ const ADD = {
 };
 
 export function priceScope(input = {}) {
+  if(input.url && ["design","rebuild","improve","review"].includes(input.reviewIntent)) return {min:null,max:null,items:[],deferred:true};
   const type = Object.hasOwn(BASE, input.type) ? input.type : "website";
   const goals = new Set(Array.isArray(input.goal) ? input.goal : []);
   const features = new Set(Array.isArray(input.features) ? input.features : []);
@@ -45,7 +46,7 @@ export function priceScope(input = {}) {
 
 const formatNumber = amount => String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 export const formatPriceRange = ({min, max}) => `${formatNumber(min)} – ${formatNumber(max)} €`;
-export const estimatePrice = input => formatPriceRange(priceScope(input));
+export const estimatePrice = (input,lang="sk") => {const scope=priceScope(input);return scope.deferred ? (lang==="en"?"After scope confirmation":"Po upresnení rozsahu") : formatPriceRange(scope);};
 
 // Short bilingual labels for transparent client-facing line items.
 const PRICE_LABELS = {

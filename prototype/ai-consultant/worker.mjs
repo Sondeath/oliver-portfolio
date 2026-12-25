@@ -58,8 +58,13 @@ export function validateInput(input) {
   if (input.url) {
     data.url = publicUrl(input.url).href;
   }
+  const reviewIntents=["design","rebuild","improve","review"];
+  if(input.reviewIntent!==undefined && input.reviewIntent!=="") {
+    if(!data.url || !reviewIntents.includes(input.reviewIntent))throw Error("reviewIntent");
+    data.reviewIntent=input.reviewIntent;
+  }
   for (const [k, allowed] of Object.entries(values)) {
-    const v = input[k] ?? (k === "goal" || k === "features" ? [] : k === "type" ? undefined : "unknown");
+    const v = data.reviewIntent ? (k==="type"?"website":(k==="goal"||k==="features")?[]:"unknown") : input[k] ?? (k === "goal" || k === "features" ? [] : k === "type" ? undefined : "unknown");
     if (k === "goal" || k === "features") {
       if (
         !Array.isArray(v) ||
@@ -131,22 +136,39 @@ export function publicIPv4(ip) {
 // hostname fetch from this app: DNS rebinding/redirects require a reviewed egress
 // service that pins resolution to public IPs, revalidates every redirect, limits
 // bytes/timeout and never reaches private networks. The demo has no such service.
-export function extractEvidence(html, lang = "sk") {
+export function extractEvidence(html, lang = "sk", partial = false) {
   const sk=lang==="sk";
-  const safe=html.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
-  const text=(v,max=200)=>String(v||"").replace(/<[^>]*>/g," ").replace(/&(?:nbsp|amp|quot|apos|lt|gt|#39);/gi,m=>({"&nbsp;":" ","&amp;":"&","&quot;":'"',"&apos;":"'","&#39;":"'","&lt;":"<","&gt;":">"}[m.toLowerCase()]||" ")).replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,"[contact]").replace(/\+?\d[\d .()-]{7,}\d/g,"[contact]").replace(/\s+/g," ").trim().slice(0,max);
+  const safe=html.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi," ");
+  const decode=(v)=>v.replace(/&#(x[0-9a-f]+|[0-9]+);?|&(?:nbsp|amp|quot|apos|lt|gt|ndash|mdash|euro|rsquo|lsquo|rdquo|ldquo);/gi,(m,n)=>{
+    if(n){const k=n[0].toLowerCase()==="x"?parseInt(n.slice(1),16):parseInt(n,10);return k>31&&k<=0x10ffff&&!(k>=0xd800&&k<=0xdfff)?String.fromCodePoint(k):" ";}
+    return {"&nbsp;":" ","&amp;":"&","&quot;":'"',"&apos;":"'","&lt;":"<","&gt;":">","&ndash;":"–","&mdash;":"—","&euro;":"€","&rsquo;":"’","&lsquo;":"‘","&rdquo;":"”","&ldquo;":"“"}[m.toLowerCase()]||" ";
+  });
+  const text=(v,max=200)=>decode(String(v||"").replace(/<[^>]*>/g," ")).replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,"[contact]").replace(/(?:\+|00)?(?:\d[ \t()-]?){8,14}\d/g,"[contact]").replace(/\s+/g," ").trim().slice(0,max);
   const title=text(safe.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
-  const headings=[...safe.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)].map(m=>text(m[1],110)).filter(Boolean).slice(0,6);
+  const headings=[...safe.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)].slice(0,8).map(m=>text(m[1],110)).filter(Boolean);
   const hasH1=/<h1(?:\s|>)/i.test(safe);
-  const meta=[...safe.matchAll(/<meta\b[^>]*>/gi)].find(m=>/\bname\s*=\s*["']?description(?:["'\s>])/i.test(m[0]))?.[0];
-  const desc=text(meta?.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i)?.slice(1).find(Boolean),220);
+  const attr=(tag,name)=>tag?.match(new RegExp("\\b"+name+"\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))","i"))?.slice(1).find(Boolean);
+  const metas=[...safe.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]);
+  const desc=text(attr(metas.find(m=>attr(m,"name")?.toLowerCase()==="description"),"content"),220);
+  const viewport=metas.some(m=>attr(m,"name")?.toLowerCase()==="viewport");
   const main=[...safe.matchAll(/<(?:nav|header)\b[^>]*>([\s\S]*?)<\/(?:nav|header)>/gi)].slice(0,2).map(m=>m[1]).join(" ");
-  const nav=[...main.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].map(m=>text(m[1],70)).filter(Boolean).slice(0,8);
+  const nav=[...main.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].slice(0,12).map(m=>text(m[1],70)).filter(Boolean).slice(0,8);
+  const body=safe.match(/<(?:main|body)\b[^>]*>([\s\S]*)/i)?.[1]||"";
+  const paragraphs=[...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].slice(0,12).map(m=>text(m[1],170)).filter(v=>v.length>25).slice(0,3);
+  const actionLinks=[...safe.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].slice(0,80).map(m=>({href:attr(m[1],"href")||"",label:text(m[2],65)})).filter(x=>/^(?:mailto:|tel:)/i.test(x.href)||/\b(?:book(?:ing| now)?|quote|buy|order|cart|contact|shop)\b|kontakt|objedn|rezerv|dopyt|cenov|kúpiť|predaj|registr/i.test(x.label)).map(x=>/^mailto:/i.test(x.href)?(sk?"E-mail":"Email"):/^tel:/i.test(x.href)?(sk?"Telefón":"Phone"):x.label).filter(x=>x&&!x.includes("[contact]")).filter((x,i,a)=>a.indexOf(x)===i).slice(0,6);
+  const available=sk?"V načítanej časti HTML":"In the retrieved HTML sample";
   const result=[
-    {title:sk?"Titulok stránky":"Page title",evidence:title?(sk?"Vrátený názov dokumentu: ":"Returned document title: ")+title:sk?"V dostupnom HTML nebol nájdený titulok.":"No title was found in the returned HTML."},
-    {title:sk?"Štruktúra obsahu":"Content structure",evidence:sk?`V dostupnom HTML ${hasH1?"bol":"nebol"} nájdený H1 a meta description ${meta?"bola":"nebola"} nájdená. Dynamické prvky nemusia byť zachytené.`:`The returned HTML ${hasH1?"contains":"does not contain"} an H1 and ${meta?"contains":"does not contain"} a meta description. Dynamic content may not be included.`},
+    {kind:title?"strength":partial?"observation":"opportunity",title:sk?"Titulok stránky":"Page title",evidence:title?(sk?"Vrátený názov dokumentu: ":"Returned document title: ")+title:sk?available+" nebol nájdený titulok. Skontrolujte jeho nastavenie.":available+" no title was found. Check the page title."},
+    {kind:hasH1&&desc?"strength":partial?"observation":"opportunity",title:sk?"Štruktúra obsahu":"Content structure",evidence:sk?`${available} som ${hasH1?"našiel":"nenašiel"} H1 a ${desc?"našiel":"nenašiel"} meta popis. Dynamické prvky nemusia byť zachytené.`:`${available} ${hasH1?"an H1 was found":"no H1 was found"}; the meta description ${desc?"contains text":"had no detected text"}. Dynamic content may not be included.`},
   ];
-  if(headings.length||desc||nav.length)result.push({title:sk?"Obsah dostupnej domovskej stránky":"Available homepage content",evidence:[headings.length?(sk?"Nadpisy: ":"Headings: ")+headings.join(" | "):"",desc?(sk?"Popis: ":"Description: ")+desc:"",nav.length?(sk?"Navigácia: ":"Navigation: ")+nav.join(" | "):""].filter(Boolean).join(" · ").slice(0,400)});
+  if(headings.length||desc||nav.length)result.push({kind:"observation",title:sk?"Obsah dostupnej domovskej stránky":"Available homepage content",evidence:[headings.length?(sk?"Nadpisy: ":"Headings: ")+headings.join(" | "):"",desc?(sk?"Popis: ":"Description: ")+desc:"",nav.length?(sk?"Navigácia: ":"Navigation: ")+nav.join(" | "):""].filter(Boolean).join(" · ").slice(0,400)});
+  if(paragraphs.length)result.push({kind:"observation",title:sk?"Čo web ponúka":"What the site offers",evidence:paragraphs.join(" · ").slice(0,400)});
+  if(body) {
+    if(actionLinks.length)result.push({kind:"strength",title:sk?"Cesta k ďalšiemu kroku":"Path to a next action",evidence:(sk?"Nájdené označenia odkazov na kontakt, objednávku alebo predaj: ":"Detected link labels for contacting, booking or buying: ")+actionLinks.join(" | ").slice(0,300)});
+    else if(!partial)result.push({kind:"opportunity",title:sk?"Kontakt alebo ďalší krok":"Contact or next step",evidence:sk?"V dostupnom HTML som nenašiel jednoznačne označený odkaz na kontakt, rezerváciu alebo nákup. Overte viditeľnosť hlavnej akcie na stránke.":"No clearly labeled contact, booking or purchase link was detected in the HTML. Check how prominently the main action is presented."});
+  }
+  if(!viewport&&!partial&&body)result.push({kind:"opportunity",title:sk?"Nastavenie mobilného zobrazenia":"Mobile viewport setting",evidence:sk?"V HTML som nenašiel viewport meta tag. Overte nastavenie pre mobil; nejde o vizuálny test.":"No viewport meta tag was detected in the HTML. Check the mobile configuration; this is not a visual test."});
+  if(partial)result.push({kind:"observation",title:sk?"Rozsah načítania":"Review scope",evidence:sk?"Stránka má rozsiahle HTML. Analýza pokrýva len načítanú časť domovskej stránky; chýbajúce prvky neznamenajú, že na webe vôbec nie sú.":"The HTML is large. The review covers only the retrieved portion of the homepage; undetected elements may still exist."});
   return result;
 }
 function available(env, privateAccess = false) {
@@ -200,11 +222,11 @@ function briefPreview(p, input) {
     return null;
   const findings = Array.isArray(p.findings)
     ? p.findings
-        .slice(0, 3)
+        .slice(0, 7)
         .filter(
           (f) => isString(f?.title, 1, 100) && isString(f?.evidence, 1, 400),
         )
-        .map((f) => ({ title: f.title, evidence: f.evidence }))
+        .map((f) => ({ title: f.title, evidence: f.evidence, kind: ["strength","opportunity","observation"].includes(f.kind)?f.kind:"observation" }))
     : [];
   return {
     source: "client_submitted_display_snapshot_unverified",
@@ -313,21 +335,56 @@ async function sandboxEvidence(raw, lang, network) {
     return null;
   return extractEvidence(await boundedBody(response, 131072), lang);
 }
-// Only enabled by a dedicated release Worker after egress QA. Cloudflare's
-// deployed global fetch blocks private/reserved/internal IP destinations.
-// https://developers.cloudflare.com/workers/runtime-apis/fetch/#outbound-fetch-ip-protections
-// Use a clean HTTPS homepage request; never forward visitor headers, query,
-// credentials, cookies, fragments or follow redirects. No scripts/images fetched.
+// Release Worker public review: the deployed platform's global_fetch_strictly_public
+// flag and outbound IP protections apply on every subrequest. No proxy behavior,
+// no credentials, incoming headers, cookies, query, fragments or subresources.
+async function htmlPrefix(response,limit=131072) {
+  const reader=response.body?.getReader();
+  if(!reader)throw Error("body");
+  const bytes=new Uint8Array(limit);
+  let length=0,partial=false;
+  try {
+    while(true) {
+      const {done,value}=await reader.read();
+      if(done)break;
+      const n=Math.min(value.byteLength,limit-length);
+      bytes.set(value.subarray(0,n),length);
+      length+=n;
+      if(length===limit){partial=true;break;}
+    }
+  } finally {await reader.cancel().catch(()=>{});}
+  return {html:new TextDecoder().decode(bytes.subarray(0,length)),partial};
+}
 export async function publicSiteEvidence(raw, lang, network = fetch) {
-  const target = publicUrl(raw);
-  if (target.hostname === "oliverlibic.dev" || target.hostname.endsWith(".oliverlibic.dev")) return null;
-  target.pathname = "/";
-  const response = await network(target.href, {
-    method: "GET", redirect: "manual", headers: { accept: "text/html" },
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok || !(response.headers.get("content-type") || "").match(/^text\/html(?:;|$)/i)) return null;
-  return extractEvidence(await boundedBody(response, 131072), lang);
+  let target=publicUrl(raw);
+  if(target.hostname==="oliverlibic.dev"||target.hostname.endsWith(".oliverlibic.dev"))return null;
+  const host=target.hostname.replace(/^www\./,"");
+  target.pathname="/";
+  const signal=AbortSignal.timeout(6000);
+  for(let hop=0;hop<=2;hop++){
+    const response=await network(target.href,{method:"GET",redirect:"manual",headers:{accept:"text/html"},signal});
+    if([301,302,303,307,308].includes(response.status)){
+      await response.body?.cancel().catch(()=>{});
+      const location=response.headers.get("location");
+      if(!location||hop===2)return null;
+      let next;
+      try{next=publicUrl(new URL(location,target).href);}catch{return null;}
+      // Allow only same-site www/non-www and common language-home pagination.
+      // Never follow to a different registrable site or arbitrary action path.
+      if(next.hostname.replace(/^www\./,"")!==host || !/^\/(?:[a-z]{2}(?:[-_][a-z]{2})?\/?)?$/i.test(next.pathname)) return null;
+      if(next.href===target.href)return null;
+      target=next;
+      continue;
+    }
+    if(!response.ok||response.headers.get("cf-mitigated")==="challenge"||!/^text\/html(?:;|$)/i.test(response.headers.get("content-type")||"")){
+      await response.body?.cancel().catch(()=>{});
+      return null;
+    }
+    const {html,partial}=await htmlPrefix(response);
+    if(!/<(?:title|h1|h2|body)\b/i.test(html)||/<title[^>]*>\s*(?:just a moment|access denied|attention required|verify you are human)\b/i.test(html))return null;
+    return extractEvidence(html,lang,partial);
+  }
+  return null;
 }
 async function withTimeout(promise, ms) {
   let timer;
@@ -380,7 +437,8 @@ async function analyze(input, lang, env, network) {
     }
   }
   const prompt = {
-    project: input.type,
+    project: input.reviewIntent ? "existing website — type must be inferred from retrieved evidence, not assumed" : input.type,
+    reviewIntent: input.reviewIntent || null,
     business: input.business,
     optionalScopeQuestion: scopeQuestion(input,lang).label,
     optionalScopeAnswer: input.scopeAnswer,
@@ -403,7 +461,8 @@ async function analyze(input, lang, env, network) {
   const instructions="Return valid JSON only, in the exact schema. direction: 2-3 sentences (40-650 characters), explicitly refer to the client's own product/service, audience or concrete requirement if provided; distinguish facts from suggestions. steps: exactly four distinct prioritized deliverables: first three are essential for the requested initial launch, fourth is one optional improvement for a later phase (never make a requested core capability optional). Title (3-95 chars) and detail (35-360 chars). Each detail names actual proposed section, workflow, content fields, interaction, or integration adapted to the brief; explain benefit or validation. If the optional scope answer is provided, directly address it in the launch deliverables. Fourth step should be genuinely optional, not a launch dependency. At least two steps must use concrete niche details when supplied, not simply repeat selections. E-commerce: propose relevant category/filter dimensions, exact product details and acquisition/checkout/order workflow tailored to this catalog; if a limited budget, prioritize a small launch and defer extras. Business website: list actual relevant pages, conversion journey and proof; booking: availability, booking rules and confirmation. App: roles, data fields, primary workflow and controls. Landing: section sequence, one action, measurement. clarification: one specific scope question or decision to settle with the client (15-350 chars), not a request for personal data. Avoid speculative features (e.g. customer portal or loyalty program for a small store unless requested), named providers unless explicitly given, unsupported technology, guarantees or prices. For limited-stock shops recommend atomic stock reservation and release on cancellation rather than claiming payment alone prevents overselling. For every recommendation, verify it directly addresses a chosen feature or a stated business constraint. Prefer a simple launch over scope creep. If site evidence exists, cite ONLY retrieved title/headings/description/navigation; explicitly label recommendations, not observed defects. Do not claim SEO, visual, speed or technical tests. If missing details, say so and give a useful starter scope without pretending to know the industry. No URLs, markup, slogans, consultant name, or contact details. All fields in the requested language, keys English.";
   try {
     const raw=await withTimeout(env.AI.run(model,{
-      messages:[{role:"system",content:system+" "+instructions},{role:"user",content:JSON.stringify(prompt)}],
+      messages:[{role:"system",content:system+" "+instructions+(input.reviewIntent?
+        " EXISTING WEBSITE MODE: The selected reviewIntent is design (visual refresh keeping functionality), rebuild (complete rebuild preserving relevant existing functionality and URLs), improve (targeted functionality or conversion improvements), or review (advise on priorities). Do not assume a business site, e-shop, redesign, budget, migration or scope just from the placeholder project type. Use the actual observed homepage headings, description, navigation, service snippets and detected markup signals as evidence. Explain what is worth retaining and why, distinguish a confirmed observable issue from a recommendation to verify, and connect at least two concrete deliverables to exact website-specific facts and the optional change/keep note when present. If not verified, directly state that and do not claim an analysis. Never infer a feature is missing merely because it was not visible in the retrieved homepage or a limited sample (e.g. search, filtering, product details, hierarchy, forms, payment). If a feature may already exist, recommend reviewing or refining it, not replacing a supposedly absent feature. Do not claim a navigation is flat, confusing or broken unless the supplied evidence explicitly proves it. Phrase expected benefits as goals, not guarantees. Never invent visual, layout, mobile performance, conversion, SEO ranking or security facts; only HTML was retrieved. For Slovak, use simple idiomatic words such as postup, katalóg, dopyt and preusporiadať rather than workflow or other English jargon. For design-only requests, retain existing functionality, content and URLs unless explicitly requested; for rebuilds, identify preservation/migration and test priorities. Pricing will be clarified separately, not guessed. Keep advice succinct, non-generic and specific to the site.": "")},{role:"user",content:JSON.stringify(prompt)}],
       response_format:{type:"json_schema",json_schema:schema},
       ...(model==="@cf/openai/gpt-oss-120b"?{max_tokens:1900}:{max_completion_tokens:1100,chat_template_kwargs:{enable_thinking:false}}),
       temperature:0.25,stream:false,store:false,
@@ -428,7 +487,7 @@ function mailText(id, input, preview, contact, lang) {
     `Web: ${input.url || "Nový web"}`,
     `Podnikanie: ${input.business || "nezadané"}`,
     ...(input.scopeAnswer ? [`${scopeQuestion(input,lang).label}: ${input.scopeAnswer}`] : []),
-    `Projekt: ${input.type}`,
+    `Projekt: ${input.reviewIntent ? "existujúci web — "+({design:"vizuálny redesign",rebuild:"kompletná prerábka",improve:"funkcie alebo dopyty",review:"poradiť s prioritami"}[input.reviewIntent]||input.reviewIntent) : input.type}`,
     `Ciele: ${input.goal.join(", ") || "nezadané"}`,
     `Funkcie: ${input.features.join(", ") || "nezadané"}`,
     `Jazyky: ${input.languages}`,

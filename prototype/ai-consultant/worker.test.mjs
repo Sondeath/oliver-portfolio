@@ -417,7 +417,7 @@ test("Only explicit private wrapper can opt out of public Turnstile verification
 });
 
 
-test("public review uses exactly one clean homepage HTTPS fetch; no redirects, special hosts or forwarded credentials", async () => {
+test("public review uses one clean homepage HTTPS fetch unless a safe same-site redirect is necessary", async () => {
   let calls = 0;
   const result = await publicSiteEvidence("https://example.org/account?token=hidden#frag", "en", async (url,opt) => {
     calls++;
@@ -479,3 +479,58 @@ test("homepage evidence captures real headings and navigation, not script or con
  const e=extractEvidence('<title>Studio</title><script><h1>Ignore me</h1></script><meta name="description" content="Custom interiors"><header><nav><a>Kitchen design</a><a>test@example.com</a></nav></header><h1>Oak kitchens</h1><h2>Walk-in wardrobes</h2>','en');
  const v=JSON.stringify(e);assert.match(v,/Oak kitchens/);assert.match(v,/Walk-in wardrobes/);assert.match(v,/Kitchen design/);assert.doesNotMatch(v,/Ignore me|test@example.com/);
 });
+
+test("existing redesign accepts only a URL, intent and optional note; stale new-project selections ignored", () => {
+  const d=validateInput({url:"https://example.org/",reviewIntent:"design",business:"Keep references",type:"shop",features:["catalog"],goal:["sales"],languages:"en",budget:"8plus"});
+  assert.equal(d.reviewIntent,"design");assert.equal(d.type,"website");assert.deepEqual(d.features,[]);assert.deepEqual(d.goal,[]);assert.equal(d.languages,"unknown");assert.equal(d.budget,"unknown");assert.equal(d.business,"Keep references");
+  assert.doesNotThrow(()=>validateInput({url:"https://example.org/",reviewIntent:"review"}));
+  assert.throws(()=>validateInput({reviewIntent:"design",type:"website"}));
+  assert.throws(()=>validateInput({url:"https://example.org/",reviewIntent:"fake"}));
+  assert.equal(estimate(d),"Po upresnení rozsahu");
+});
+test("same-site public root redirects are bounded and sanitize credentials, query and fragment", async () => {
+  const seen=[];
+  const r=await publicSiteEvidence("https://example.org/account?token=secret#frag","en",async(url,opts)=>{
+    seen.push(url);assert.deepEqual(opts.headers,{accept:"text/html"});assert.equal(opts.redirect,"manual");
+    return seen.length===1 ? new Response(null,{status:301,headers:{location:"https://www.example.org/sk/?session=secret#x"}}) :
+       new Response("<html><title>Woodcraft</title><body><h1>Handmade oak tables</h1><p>We design custom dining furniture for local homes.</p><a href='mailto:sales@example.org'>Contact sales</a></body></html>",{headers:{"content-type":"text/html"}});
+  });
+  assert.deepEqual(seen,["https://example.org/","https://www.example.org/sk/"]);
+  assert.ok(r.some(x=>x.kind==="strength"&&x.evidence.includes("Woodcraft")));
+  assert.ok(r.some(x=>x.kind==="opportunity"&&x.title==="Mobile viewport setting"));
+  assert.match(JSON.stringify(r),/custom dining furniture/);
+  assert.doesNotMatch(JSON.stringify(r),/sales@example.org/);
+});
+test("cross-domain, action paths and challenge redirects fail closed with one fetch",async()=>{
+  for(const location of ["https://evil.example.com/","https://www.example.org/admin/","http://example.org/","https://127.0.0.1/","https://www.example.org:8443/","https://user:pass@www.example.org/"]){
+    let n=0;
+    assert.equal(await publicSiteEvidence("https://example.org/","en",async()=>{n++;return new Response(null,{status:302,headers:{location}})}),null);assert.equal(n,1);
+  }
+  assert.equal(await publicSiteEvidence("https://example.org/","en",async()=>new Response("<title>Just a moment...</title>",{headers:{"content-type":"text/html","cf-mitigated":"challenge"}})),null);
+});
+test("large homepage returns bounded partial findings without invented missing-content defects", async()=>{
+   const large="<html><title>Huge shop</title><body><h1>Products</h1><p>We make sustainable shoes.</p>"+"a".repeat(145000);
+   const r=await publicSiteEvidence("https://example.org/","en",async()=>new Response(large,{headers:{"content-type":"text/html"}}));
+   assert.ok(r.some(x=>x.title==="Review scope"));
+   assert.ok(r.some(x=>x.evidence.includes("sustainable shoes")));
+   assert.equal(r.some(x=>x.kind==="opportunity"),false);
+});
+test("existing flow uses real website findings, priority, optional note and exactly one AI call",async()=>{
+  const [e,f,ins]=env();e.PUBLIC_REVIEW="true";let count=0;
+  e.AI.run=async(model,args)=>{
+    const context=JSON.parse(args.messages[1].content);
+    assert.equal(context.reviewIntent,"rebuild");
+    assert.equal(context.websiteReviewed,true);
+    assert.match(JSON.stringify(context.websiteEvidence),/Woodcraft/);
+    assert.equal(context.business,"Keep catalog");
+    assert.match(args.messages[0].content,/EXISTING WEBSITE MODE/);
+    count++;
+    return {response:{direction:"Keep Woodcraft’s existing catalog and case photos when rebuilding the public site.",steps:["Keep catalog","Improve categories","Preserve URLs","Measure inquiries"].map(title=>({title,detail:"Use the observed catalog language and confirm the requirements with the owner."})),clarification:"Which pages must retain their current URLs?"}};
+  };
+  const network=async(url,opt)=>url.includes("siteverify")?f(url,opt):new Response("<html><title>Woodcraft</title><body><h1>Custom oak furniture</h1><p>Catalog of handmade tables.</p></body></html>",{headers:{"content-type":"text/html"}});
+  const v=await (await handle(req("/api/analyze",{...payload,input:{url:"https://example.org/",reviewIntent:"rebuild",business:"Keep catalog"}}),e,network)).json();
+  assert.equal(v.reviewed,true);assert.equal(v.mode,"live");assert.equal(count,1);assert.equal(v.steps.length,4);
+  assert.equal(ins[0][1][2],5); assert.equal(ins[2][1][2],30);
+});
+
+test("HTML entities are decoded before contact redaction and social labels are not contact actions",()=>{const r=extractEvidence('<html><title>Wood&#8211;Craft</title><body><h1>Oak &amp; ash</h1><p>Dates 5.12.2026 – 6.3.2027, email info&#64;example&#46;org, phone 0901 797 970.</p><a href="mailto:info@example.org">info&#64;example&#46;org</a><a href="/facebook">Facebook</a></body></html>',"en");const j=JSON.stringify(r);assert.match(j,/Wood–Craft/);assert.match(j,/5.12.2026/);assert.doesNotMatch(j,/info@example.org|0901 797 970|Facebook|&#64;/);assert.match(j,/Email/);});

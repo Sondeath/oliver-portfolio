@@ -23,7 +23,7 @@ const assert = require("node:assert/strict");
   });
   await page.locator("input[type=url]").fill("http://bad.example");
   await page
-    .getByRole("button", { name: "Získať návrh webu ↗", exact: true })
+    .getByRole("button", { name: "Analyzovať môj web ↗", exact: true })
     .click();
   assert.match(
     await page.locator("#status").textContent(),
@@ -31,27 +31,17 @@ const assert = require("node:assert/strict");
   );
   await page.locator("input[type=url]").fill("https://example.com");
   await page
-    .getByRole("button", { name: "Získať návrh webu ↗", exact: true })
+    .getByRole("button", { name: "Analyzovať môj web ↗", exact: true })
     .click();
-  await page.getByText("Firemný web", { exact: true }).click();
-  await page.getByRole("button", { name: "Pokračovať →" }).click();
-  await page.getByText("Viac dopytov", { exact: true }).click();
-  await page
-    .locator("textarea")
-    .fill("Prémiové interiérové štúdio pre rodinné domy");
-  await page.screenshot({
-    path: "/tmp/oliver-consultant-questions.png",
-    fullPage: true,
-  });
-  await page.getByRole("button", { name: "Pokračovať →" }).click();
-  await page.getByText("Portfólio / referencie", { exact: true }).click();
-  await page.getByText("Slovenčina + angličtina", { exact: true }).click();
-  await page.getByRole("button", { name: "Pokračovať →" }).click();
-  await page.getByText("2 000–4 000 €", { exact: true }).click();
-  await page.getByRole("button", { name: "Zobraziť môj návrh ↗" }).click();
+  await page.getByText("Vizuálny redesign", { exact: true }).click();
+  assert.equal(await page.getByText("E-shop",{exact:true}).count(),0);
+  assert.equal(await page.locator("textarea").count(),1);
+  await page.locator("textarea").fill("Zachovať referencie a kontakt.");
+  await page.screenshot({path:"/tmp/oliver-consultant-questions.png",fullPage:true});
+  await page.getByRole("button",{name:"Zanalyzovať web ↗",exact:true}).click();
   await page.locator("#mode-note").waitFor();
   assert.match(await page.locator("#mode-note").textContent(), /DEMO/);
-  assert.match(await page.locator("#price").textContent(), /1 040 – 1 940/);
+  assert.match(await page.locator("#price").textContent(), /Po upresnení rozsahu/);
   await page.screenshot({
     path: "/tmp/oliver-consultant-result.png",
     fullPage: true,

@@ -519,7 +519,7 @@ async function analyze(input, lang, env, network) {
     }
   } else if (input.url && env.PUBLIC_REVIEW === "true") {
     try {
-      const evidence = await publicSiteEvidence(input.url, lang, network,env.REVIEW_PAGES,!!env.REVIEW_PAGES);
+      const evidence = await publicSiteEvidence(input.url, lang, network,env.REVIEW_PAGES,!!env.REVIEW_PAGES||env.PAID_MULTIPAGE_REVIEW==="true");
       if (evidence) {
         rec.findings = evidence;
         rec.reviewed = true;

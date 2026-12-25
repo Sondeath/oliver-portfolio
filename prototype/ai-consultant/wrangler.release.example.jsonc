@@ -7,7 +7,6 @@
   "preview_urls": false,
   "assets": {"directory": "./public", "binding": "ASSETS", "run_worker_first": true},
   "ai": {"binding": "AI"},
-  "services": [{"binding": "REVIEW_PAGES", "service": "oliver-ai-consultant-review-pages"}],
   "d1_databases": [
     {"binding": "LEADS", "database_name": "oliver-ai-consultant-live", "database_id": "REPLACE_WITH_APPROVED_LIVE_EU_DATABASE_ID", "jurisdiction": "eu"}
   ],
@@ -18,6 +17,7 @@
     "ENABLE_LIVE": "false",
     "EMAIL_RETRY_ENABLED": "false",
     "PUBLIC_REVIEW": "false",
+    "PAID_MULTIPAGE_REVIEW": "false",
     "INQUIRY_FROM": "ai@ai-mail.oliverlibic.dev"
   },
   "observability": {"enabled": false}

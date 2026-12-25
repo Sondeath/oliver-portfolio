@@ -573,3 +573,18 @@ test("all optional pages are skipped if robots refuses or disallows them",async(
   assert.equal(count,2);assert.match(JSON.stringify(r),/homepage and 0 public subpages/);
  }
 });
+
+test("production multipage fetch is explicitly opted in by verified paid release config",async()=>{
+ for(const enabled of [false,true]){
+  const [e,f]=env();e.PUBLIC_REVIEW="true";if(enabled)e.PAID_MULTIPAGE_REVIEW="true";
+  const urls=[];
+  const network=async(url,opt)=>{
+   if(url.includes("siteverify"))return f(url,opt);
+   urls.push(new URL(url).pathname);
+   if(url.endsWith("/robots.txt"))return new Response(null,{status:404});
+   return new Response('<title>Oak studio</title><h1>Handmade oak tables</h1><a href="/services">Services</a>',{headers:{"content-type":"text/html"}});
+  };
+  const r=await handle(req("/api/analyze",{...payload,input:{url:"https://example.org/",reviewIntent:"review"}}),e,network);
+  const j=await r.json();assert.equal(j.mode,"live");assert.deepEqual(urls,enabled?["/","/robots.txt","/services"]:["/"]);
+ }
+});

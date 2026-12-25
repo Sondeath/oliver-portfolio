@@ -66,3 +66,10 @@ public hostname, previews, routes, DB, email, secrets, or AI binding. Only use
 the existing `REVIEW_PAGES` service binding after deploying and measuring a
 private QA Worker with strict public fetch protections; existing production
 without the service remains homepage-only. No account plan upgrades.
+
+Oliver chose to wait for Workers Paid on Dec 26. No internal service needs to
+be created for that plan. Set the non-secret `PAID_MULTIPAGE_REVIEW=true` only
+after verifying the Paid plan and uploading a new version with the Paid CPU
+limit. Preserve all original binding values, secrets, routes, cron and security
+settings. By default multipage remains disabled in production without this
+flag or the optional service.
